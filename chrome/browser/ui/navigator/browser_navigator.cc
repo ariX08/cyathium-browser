@@ -266,7 +266,8 @@ bool AdjustNavigateParamsForURL(NavigateParams* params) {
   if (params->url.SchemeIs(content::kCyathiumUIScheme)) {
     GURL::Replacements replacements;
     replacements.SetSchemeStr(content::kChromeUIScheme);
-    if (params->url.host() == "settings") {
+    if (params->url.host() == "protection" ||
+        params->url.host() == "cyathium") {
       replacements.SetHostStr("cyathium");
     }
     params->url = params->url.ReplaceComponents(replacements);
