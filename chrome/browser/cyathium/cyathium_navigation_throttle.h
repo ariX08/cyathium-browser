@@ -6,8 +6,11 @@
 #define CHROME_BROWSER_CYATHIUM_CYATHIUM_NAVIGATION_THROTTLE_H_
 
 #include <string>
+
+#include "base/files/file_path.h"
 #include <vector>
 
+#include "chrome/browser/cyathium/cyathium_protection_stats.h"
 #include "content/public/browser/navigation_throttle.h"
 
 class Profile;
@@ -27,7 +30,9 @@ class CyathiumNavigationThrottle final
 
   CyathiumNavigationThrottle(
       content::NavigationThrottleRegistry& registry,
-      std::vector<std::string> custom_allowed_hosts);
+      std::vector<std::string> custom_allowed_hosts,
+      base::FilePath profile_path,
+      bool off_the_record);
   ~CyathiumNavigationThrottle() override;
 
   CyathiumNavigationThrottle(const CyathiumNavigationThrottle&) = delete;
@@ -43,6 +48,8 @@ class CyathiumNavigationThrottle final
   ThrottleCheckResult CheckCurrentDestination(bool can_block_request);
 
   const std::vector<std::string> custom_allowed_hosts_;
+  const base::FilePath profile_path_;
+  const bool off_the_record_;
 };
 
 }  // namespace cyathium

@@ -37,14 +37,19 @@ void CyathiumNavigationThrottle::MaybeCreateAndAdd(
   }
 
   registry.AddThrottle(std::make_unique<CyathiumNavigationThrottle>(
-      registry, std::move(custom_allowed_hosts)));
+      registry, std::move(custom_allowed_hosts), profile->GetPath(),
+      profile->IsOffTheRecord()));
 }
 
 CyathiumNavigationThrottle::CyathiumNavigationThrottle(
     content::NavigationThrottleRegistry& registry,
-    std::vector<std::string> custom_allowed_hosts)
+    std::vector<std::string> custom_allowed_hosts,
+    base::FilePath profile_path,
+    bool off_the_record)
     : content::NavigationThrottle(registry),
-      custom_allowed_hosts_(std::move(custom_allowed_hosts)) {}
+      custom_allowed_hosts_(std::move(custom_allowed_hosts)),
+      profile_path_(std::move(profile_path)),
+      off_the_record_(off_the_record) {}
 
 CyathiumNavigationThrottle::~CyathiumNavigationThrottle() = default;
 
@@ -54,6 +59,13 @@ CyathiumNavigationThrottle::CheckCurrentDestination(bool can_block_request) {
   if (IsAllowedStudyModeUrl(url, custom_allowed_hosts_)) {
     return PROCEED;
   }
+  const GURL& committed_url =
+      navigation_handle()->GetWebContents()->GetLastCommittedURL();
+  const std::string site_host =
+      committed_url.SchemeIsHTTPOrHTTPS() ? committed_url.host() : url.host();
+  CyathiumProtectionStats::RecordBlockedRequest(
+      profile_path_, off_the_record_, site_host,
+      CyathiumProtectionStats::BlockCategory::kStudyMode);
   if (!can_block_request) {
     return CANCEL_AND_IGNORE;
   }
