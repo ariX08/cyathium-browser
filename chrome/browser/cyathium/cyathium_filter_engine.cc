@@ -49,29 +49,22 @@ bool MatchFilterPattern(std::string_view pattern,
     return false;
   }
 
-  // Greedy wildcard matching avoids allocating a pattern-by-URL matrix on the
-  // request hot path. An unanchored rule receives an implicit leading '*'.
-  std::string unanchored_pattern;
-  if (!start_anchored) {
-    unanchored_pattern.reserve(pattern.size() + 1);
-    unanchored_pattern.push_back('*');
-    unanchored_pattern.append(pattern);
-    pattern = unanchored_pattern;
-  }
-
+  // Use an implicit leading wildcard for unanchored rules without allocating
+  // a new pattern string on the request hot path.
   size_t pattern_offset = 0;
   size_t text_offset = 0;
-  size_t last_star = std::string_view::npos;
+  bool has_last_star = !start_anchored;
+  size_t last_star_resume_offset = 0;
   size_t last_star_text_offset = 0;
+
   while (text_offset < text.size()) {
     if (pattern_offset == pattern.size()) {
       if (!end_anchored) {
         return true;
       }
-      if (last_star != std::string_view::npos &&
-          last_star_text_offset < text.size()) {
+      if (has_last_star && last_star_text_offset < text.size()) {
+        pattern_offset = last_star_resume_offset;
         text_offset = ++last_star_text_offset;
-        pattern_offset = last_star + 1;
         continue;
       }
       return false;
@@ -79,7 +72,8 @@ bool MatchFilterPattern(std::string_view pattern,
 
     const char token = pattern[pattern_offset];
     if (token == '*') {
-      last_star = pattern_offset++;
+      has_last_star = true;
+      last_star_resume_offset = ++pattern_offset;
       last_star_text_offset = text_offset;
       continue;
     }
@@ -104,16 +98,14 @@ bool MatchFilterPattern(std::string_view pattern,
       continue;
     }
 
-    if (last_star != std::string_view::npos) {
-      pattern_offset = last_star + 1;
+    if (has_last_star && last_star_text_offset < text.size()) {
+      pattern_offset = last_star_resume_offset;
       text_offset = ++last_star_text_offset;
       continue;
     }
     return false;
   }
 
-  // A separator anchor can match the end of the URL without consuming a
-  // character. Trailing wildcards also match an empty suffix.
   while (pattern_offset < pattern.size() &&
          (pattern[pattern_offset] == '*' || pattern[pattern_offset] == '^')) {
     ++pattern_offset;
