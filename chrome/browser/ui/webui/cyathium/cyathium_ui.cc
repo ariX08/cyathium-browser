@@ -11,6 +11,7 @@
 #include "base/strings/join.h"
 #include "base/strings/string_util.h"
 #include "chrome/browser/cyathium/cyathium_prefs.h"
+#include "chrome/browser/cyathium/cyathium_protection_stats.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/webui/cyathium/cyathium_handler.h"
 #include "chrome/grit/cyathium_resources.h"
@@ -67,6 +68,15 @@ CyathiumUI::CyathiumUI(content::WebUI* web_ui)
   source->AddString("siteHost", site_host);
   source->AddBoolean("hasSiteContext", !site_host.empty());
   source->AddBoolean("siteProtectionEnabled", site_protection_enabled);
+  const cyathium::SiteProtectionStats site_stats =
+      cyathium::CyathiumProtectionStats::GetForSite(
+          profile->GetPath(), profile->IsOffTheRecord(), site_host);
+  source->AddInteger("siteNetworkBlocked",
+                     site_stats.network_requests_blocked);
+  source->AddInteger("siteStudyModeBlocked",
+                     site_stats.study_mode_requests_blocked);
+  source->AddInteger("siteCosmeticRulesApplied",
+                     site_stats.cosmetic_rules_applied);
 
   std::vector<std::string> allowed_hosts;
   for (const auto& value :

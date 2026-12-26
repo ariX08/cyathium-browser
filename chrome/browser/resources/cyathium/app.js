@@ -151,6 +151,12 @@ if (hasSiteContext && siteHost) {
   siteControls.hidden = false;
   document.querySelector('#siteControlTitle').textContent =
       'Protection for ' + siteHost;
+  document.querySelector('#siteNetworkBlocked').textContent =
+      loadTimeData.getInteger('siteNetworkBlocked').toLocaleString();
+  document.querySelector('#siteStudyModeBlocked').textContent =
+      loadTimeData.getInteger('siteStudyModeBlocked').toLocaleString();
+  document.querySelector('#siteCosmeticRulesApplied').textContent =
+      loadTimeData.getInteger('siteCosmeticRulesApplied').toLocaleString();
   const siteProtection = document.querySelector('#siteProtection');
   siteProtection.checked =
       loadTimeData.getBoolean('siteProtectionEnabled');

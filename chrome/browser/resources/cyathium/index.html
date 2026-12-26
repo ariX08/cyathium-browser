@@ -38,7 +38,12 @@
         <input id="siteProtection" type="checkbox">
         <span class="switch" aria-hidden="true"></span>
       </label>
-      <p class="section-copy">This exception is stored in this profile. Study Mode and browser security controls remain active.</p>
+      <div class="site-stats" aria-label="Protection activity for this site">
+        <div><strong id="siteNetworkBlocked">0</strong><span>Network requests blocked</span></div>
+        <div><strong id="siteStudyModeBlocked">0</strong><span>Study Mode blocks</span></div>
+        <div><strong id="siteCosmeticRulesApplied">0</strong><span>CSS selectors applied</span></div>
+      </div>
+      <p class="section-copy">Counters are local to this browser session and profile. They contain host-level totals, not full URLs. Study Mode and browser security restrictions remain active when ad protection is disabled.</p>
     </section>
     <section class="controls" aria-label="Protection controls">
       <article class="control-card">
