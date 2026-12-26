@@ -64,7 +64,7 @@ document.querySelector('#addHostForm').addEventListener('submit', event => {
 });
 
 function renderBlockedHosts() {
-  const hosts = loadTimeData.getString('customBlockedHosts').split('\\n').filter(Boolean);
+  const hosts = loadTimeData.getString('customBlockedHosts').split('\n').filter(Boolean);
   blockedHostList.replaceChildren();
   for (const host of hosts) {
     const chip = document.createElement('span');
