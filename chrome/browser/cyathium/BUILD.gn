@@ -4,6 +4,8 @@
 
 source_set("cyathium") {
   sources = [
+    "cyathium_cosmetic_filter.cc",
+    "cyathium_cosmetic_filter.h",
     "cyathium_filter_engine.cc",
     "cyathium_filter_engine.h",
     "cyathium_navigation_throttle.cc",
@@ -20,6 +22,7 @@ source_set("cyathium") {
     "//chrome/browser/profiles:profile",
     "//components/prefs",
     "//content/public/browser",
+    "//content/public/common",
     "//net",
     "//services/network/public/cpp",
     "//services/network/public/mojom",
@@ -31,6 +34,7 @@ source_set("cyathium") {
 source_set("unit_tests") {
   testonly = true
   sources = [
+    "cyathium_cosmetic_filter_unittest.cc",
     "cyathium_filter_engine_unittest.cc",
     "cyathium_protection_policy_unittest.cc",
   ]
