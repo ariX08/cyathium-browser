@@ -1,5 +1,5 @@
 CYATHIUM BROWSER — PROJECT CONTEXT
-Last updated: 2026-12-26 (Asia/Kolkata), after the Cyathium URL alias milestone
+Last updated: 2026-12-26 (Asia/Kolkata), after URL alias and test aggregation milestone
 Purpose: durable handoff document for any AI coding agent or human contributor.
 
 ========================================================================
@@ -13,7 +13,7 @@ Initial product target: Windows x64 desktop
 Development branch: docs/cyathium-prd-rd
 Base branch: main
 Current implementation PR: https://github.com/ariX08/cyathium-browser/pull/1
-Implementation snapshot before this context refresh: 3dfe4782cfd36ab91e667d888527bed17a406e37
+Implementation snapshot before this context refresh: f2696f8b76da29483bd10d02359a431019017772
 
 Cyathium is an independent Chromium-based browser project. The goal is not
 a superficial Chromium reskin or an extension bundle. Cyathium should add
@@ -119,18 +119,19 @@ Detailed requirements:
 4. CURRENT IMPLEMENTATION SNAPSHOT
 ========================================================================
 
-Implementation snapshot commit: 3dfe4782cfd36ab91e667d888527bed17a406e37
+Implementation snapshot commit: f2696f8b76da29483bd10d02359a431019017772
 Snapshot date: 2026-12-26
-PR #1: open, targeting main. The last connector metadata response reported
-mergeable=false; a raw pull-request status refresh is needed before treating
-the branch as mergeable.
-PR change count at snapshot: 36 files, 2,884 additions, 25 deletions,
-82 commits ahead of main, 0 commits behind main.
-CI/check runs at snapshot: zero check runs. No local Chromium build or
-runtime smoke test has been run in this environment.
-Important: this context-file refresh itself is a new commit after the
-implementation snapshot commit listed above. Fetch the current branch head
-before the next task.
+PR #1: open, targeting main. GitHub's latest raw PR response reported
+mergeable_state=unknown while recalculating; refresh mergeability before
+any merge decision.
+PR change count at snapshot: 36 files, 2,919 additions, 25 deletions,
+84 commits ahead of main. A fresh compare against main should confirm the
+behind count before the next integration pass.
+CI/check runs at snapshot: zero check runs and zero commit statuses. No local
+Chromium build, test execution, Windows executable, or runtime smoke test has
+been performed in this environment.
+Important: this context refresh creates a new commit after the implementation
+snapshot above. Fetch the current branch head before the next task.
 
 Implemented foundations:
 
@@ -265,9 +266,10 @@ or is directly buildable by the intended GN/Ninja target.
 5. INTERNAL URL IDENTITY DECISION
 ========================================================================
 
-User-facing internal pages should use Cyathium's own scheme. Brave exposes
-brave:// URLs and implements them as an alias to Chromium's existing trusted
-chrome:// WebUI layer, rather than creating a separate privileged WebUI model.
+Cyathium's user-facing internal pages should use the cyathium:// scheme.
+Brave exposes brave:// URLs and implements them as an alias to Chromium's
+existing trusted chrome:// WebUI, rather than creating a separate privileged
+WebUI renderer scheme.
 
 Sources inspected:
 - Brave engineering wiki:
@@ -278,53 +280,54 @@ Sources inspected:
   brave/brave-core chromium_src/chrome/browser/browser_about_handler.cc
   brave/brave-core chromium_src/chrome/browser/ui/navigator/browser_navigator.cc
 
-Cyathium implementation now follows the same architecture:
-- Added content::kCyathiumUIScheme = "cyathium" in
+Cyathium implementation now follows that alias pattern:
+- content::kCyathiumUIScheme = "cyathium" is declared in
   content/public/common/url_constants.h.
-- Registered cyathium as standard, secure, CORS-enabled and savable in
-  ChromeContentClient::AddAdditionalSchemes() in
+- ChromeContentClient::AddAdditionalSchemes() registers the scheme as
+  standard, secure, CORS-enabled and savable in
   chrome/common/chrome_content_client.cc.
-- Rewrites the alias in HandleChromeAboutAndChromeSyncRewrite() in
-  chrome/browser/browser_about_handler.cc before WebUI controller selection.
-- The omnibox classifier in
-  chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.cc treats
-  "cyathium" as a URL.
-- ChromeContentBrowserClient::IsHandledURL() keeps the alias inside the browser
-  so it does not fall through to external-protocol handling.
-- The earlier BrowserNavigator pre-rewrite was removed. Chromium's navigation
-  controller initializes the navigation entry's virtual URL from the original
-  URL and applies BrowserURLHandler rewriting to the URL sent to the renderer.
-  That is intended to retain the Cyathium URL in the omnibox while loading the
-  trusted Chromium WebUI underneath. This still needs runtime confirmation.
+- HandleChromeAboutAndChromeSyncRewrite() maps branded URLs to existing
+  chrome:// destinations in chrome/browser/browser_about_handler.cc.
+- ChromeAutocompleteSchemeClassifier recognizes cyathium as a URL scheme.
+- ChromeContentBrowserClient::IsHandledURL() keeps the scheme inside the
+  browser rather than sending it through external protocol handling.
+- A pre-rewrite in BrowserNavigator was prototyped and then removed because it
+  could replace the original virtual URL before Chromium's navigation
+  controller recorded it. BrowserURLHandler rewriting is intended to keep the
+  original cyathium:// virtual URL visible while Chromium loads the trusted
+  chrome:// WebUI destination.
 
-Current routes:
+Current aliases:
 - cyathium://settings -> chrome://settings
 - cyathium://history -> chrome://history
 - cyathium://protection -> chrome://cyathium
 - cyathium://cyathium -> chrome://cyathium (compatibility alias)
 
-Tests added, not run:
-- chrome/browser/browser_about_handler_unittest.cc
-  CyathiumSchemeAlias covers the four routes.
-- chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier_unittest.cc
-  CyathiumUrl ensures the scheme is classified as a URL rather than search.
+Cyathium-facing links now appear in:
+- chrome/browser/resources/cyathium/index.html
+- chrome/browser/cyathium/cyathium_navigation_throttle.cc
 
-Still required:
-1. Verify virtual/display URL remains cyathium:// in the real address bar,
-   navigation history, bookmarks, copied URL, and after redirects.
-2. Verify typed and browser-initiated navigation, link navigation, reload,
-   same-document navigation, and startup URL behavior.
-3. Verify the scheme does not become an unsafe external protocol or acquire
-   capabilities beyond the trusted WebUI route after rewrite.
-4. Add runtime/browser tests where practical.
-5. Keep internal chrome:// targets as implementation details, not as the
-   product's primary navigation instructions.
+Regression tests written (not run):
+- chrome/browser/browser_about_handler_unittest.cc:
+  CyathiumSchemeAlias covers the four alias routes.
+- chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier_unittest.cc:
+  CyathiumUrl ensures that cyathium is recognized as a URL rather than search.
+
+Important validation still required:
+1. Confirm the address bar retains cyathium:// after rewrite.
+2. Test typed URLs, links, browser menu actions, reload, redirects, history,
+   bookmarks, copied URLs and startup URLs.
+3. Confirm the scheme does not fall through to external protocol handling.
+4. Confirm no new privileged WebUI process or bindings are granted to the alias.
+5. Keep chrome:// destinations as internal implementation details, not the
+   product's normal user-facing navigation instructions.
 
 Do not create a wholly new trusted WebUI renderer scheme for Cyathium. Do not
 only change HTML links: scheme registration and BrowserURLHandler rewriting
 are required.
 
 ========================================================================
+
 6. FILE MAP — MOST IMPORTANT ENTRY POINTS
 ========================================================================
 
