@@ -125,11 +125,22 @@ bool IsHostOrSubdomainOf(const std::string& host,
          host[suffix_offset - 1] == '.';
 }
 
-bool IsBlockedAdvertisingOrTrackingUrl(const GURL& url) {
+bool IsBlockedAdvertisingOrTrackingUrl(
+    const GURL& url,
+    const std::vector<std::string>& custom_blocked_hosts) {
   if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS()) {
     return false;
   }
-  return MatchesHostList(url.host(), kAdvertisingAndTrackingHosts);
+  if (MatchesHostList(url.host(), kAdvertisingAndTrackingHosts)) {
+    return true;
+  }
+  for (const std::string& blocked_host : custom_blocked_hosts) {
+    const std::string normalized = base::ToLowerASCII(blocked_host);
+    if (!normalized.empty() && IsHostOrSubdomainOf(url.host(), normalized)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 StudyModeBlockReason GetStudyModeBlockReason(
