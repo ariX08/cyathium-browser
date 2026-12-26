@@ -16,6 +16,7 @@
 #include "chrome/grit/cyathium_resources_map.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
+#include "content/public/common/url_constants.h"
 #include "ui/webui/webui_util.h"
 
 namespace cyathium {
