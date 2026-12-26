@@ -16,6 +16,7 @@
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle_registry.h"
 #include "net/base/net_errors.h"
+#include "url/gurl.h"
 
 namespace cyathium {
 
