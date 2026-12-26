@@ -1,21 +1,32 @@
-# ![Logo](chrome/app/theme/chromium/product_logo_64.png) Chromium
+# Cyathium Browser
 
-Chromium is an open-source browser project that aims to build a safer, faster,
-and more stable way for all users to experience the web.
+Cyathium is an in-development, security-first desktop browser project built on the Chromium source tree.
 
-The project's web site is https://www.chromium.org.
+The project aims to combine a carefully redesigned native browser experience with built-in advertising and tracker protection, strong privacy defaults, and a strict Study Mode for approved educational destinations.
 
-To check out the source code locally, don't use `git clone`! Instead,
-follow [the instructions on how to get the code](docs/get_the_code.md).
+> **Development status:** planning and engineering research. The Cyathium browser UI, native ad blocker and Study Mode are not yet implemented or ready for everyday use.
 
-Documentation in the source is rooted in [docs/README.md](docs/README.md).
+## Product documentation
 
-Learn how to [Get Around the Chromium Source Code Directory
-Structure](https://www.chromium.org/developers/how-tos/getting-around-the-chrome-source-code).
+- [Product Requirements Document](docs/cyathium/PRODUCT_REQUIREMENTS.md)
+- [Research & Development](docs/cyathium/RESEARCH_AND_DEVELOPMENT.md)
+- [Documentation index](docs/cyathium/README.md)
 
-For historical reasons, there are some small top level directories. Now the
-guidance is that new top level directories are for product (e.g. Chrome,
-Android WebView, Ash). Even if these products have multiple executables, the
-code should be in subdirectories of the product.
+## Project principles
 
-If you found a bug, please file it at https://crbug.com/new.
+- Preserve Chromium's sandbox, Site Isolation, certificate validation and security-update foundations.
+- Make network-level ad and tracker blocking a native browser capability.
+- Use domain- and request-context filtering as the primary blocking strategy; IP intelligence is supplemental.
+- Make Study Mode default-deny for unapproved destinations, with locally stored policy and visible controls.
+- Keep browsing activity local by default and avoid telemetry that uploads browsing history.
+- Measure compatibility, performance and false positives before making comparative security or blocking claims.
+
+## Source and upstream
+
+This repository is a fork of the [upstream Chromium source](https://github.com/chromium/chromium). Chromium is a large project; follow its official [source checkout and build documentation](docs/get_the_code.md) and the platform-specific build guide rather than treating this as a conventional small application repository.
+
+Cyathium will retain Chromium and third-party attribution and comply with the applicable licenses of all included components and filter lists.
+
+## Security
+
+Cyathium is not yet a released or audited browser. Do not rely on this development tree as a security boundary or for sensitive browsing. Security features must be implemented, tested and maintained before a public release.
