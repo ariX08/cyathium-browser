@@ -13,12 +13,16 @@
 #include "chrome/browser/cyathium/cyathium_filter_engine.h"
 #include "chrome/browser/cyathium/cyathium_prefs.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/profiles/profile_manager.h"
+#include "chrome/browser/browser_process.h"
 #include "components/prefs/pref_service.h"
 
 namespace cyathium {
 namespace {
 
 int g_filter_engine_manager_user_data_key = 0;
+std::vector<std::string> g_signed_network_rules;
+std::vector<std::string> g_signed_cosmetic_rules;
 
 }  // namespace
 
@@ -51,7 +55,7 @@ CyathiumFilterEngineManager::CyathiumFilterEngineManager(Profile* profile)
 CyathiumFilterEngineManager::~CyathiumFilterEngineManager() = default;
 
 void CyathiumFilterEngineManager::Rebuild() {
-  std::vector<std::string> rules;
+  std::vector<std::string> rules = g_signed_network_rules;
   for (const auto& value :
        profile_->GetPrefs()->GetList(prefs::kCustomFilterRules)) {
     if (value.is_string()) {
@@ -64,6 +68,32 @@ void CyathiumFilterEngineManager::Rebuild() {
 std::shared_ptr<const CyathiumFilterEngine>
 CyathiumFilterEngineManager::GetEngine() const {
   return engine_;
+}
+
+// static
+void CyathiumFilterEngineManager::SetSignedFilterRules(
+    std::vector<std::string> network_rules,
+    std::vector<std::string> cosmetic_rules) {
+  g_signed_network_rules = std::move(network_rules);
+  g_signed_cosmetic_rules = std::move(cosmetic_rules);
+
+  if (!g_browser_process || !g_browser_process->profile_manager()) {
+    return;
+  }
+  for (Profile* profile :
+       g_browser_process->profile_manager()->GetLoadedProfiles()) {
+    auto* manager = static_cast<CyathiumFilterEngineManager*>(
+        profile->GetUserData(&g_filter_engine_manager_user_data_key));
+    if (manager) {
+      manager->Rebuild();
+    }
+  }
+}
+
+// static
+std::vector<std::string>
+CyathiumFilterEngineManager::GetSignedCosmeticRules() {
+  return g_signed_cosmetic_rules;
 }
 
 }  // namespace cyathium

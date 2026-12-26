@@ -17,6 +17,7 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/cyathium/cyathium_prefs.h"
+#include "chrome/browser/cyathium/cyathium_filter_engine_manager.h"
 #include "chrome/browser/cyathium/cyathium_protection_policy.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/prefs/pref_service.h"
@@ -174,7 +175,8 @@ void CyathiumCosmeticFilterTabHelper::ApplyRules(
     return;
   }
 
-  std::vector<std::string> rules;
+  std::vector<std::string> rules =
+      CyathiumFilterEngineManager::GetSignedCosmeticRules();
   for (const auto& value :
        profile_->GetPrefs()->GetList(prefs::kCustomCosmeticRules)) {
     if (value.is_string()) {

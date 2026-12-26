@@ -6,6 +6,8 @@
 #define CHROME_BROWSER_CYATHIUM_CYATHIUM_FILTER_ENGINE_MANAGER_H_
 
 #include <memory>
+#include <string>
+#include <vector>
 
 #include "base/supports_user_data.h"
 #include "components/prefs/pref_change_registrar.h"
@@ -28,6 +30,10 @@ class CyathiumFilterEngineManager final : public base::SupportsUserData::Data {
   ~CyathiumFilterEngineManager() override;
 
   std::shared_ptr<const CyathiumFilterEngine> GetEngine() const;
+
+  static void SetSignedFilterRules(std::vector<std::string> network_rules,
+                                   std::vector<std::string> cosmetic_rules);
+  static std::vector<std::string> GetSignedCosmeticRules();
 
  private:
   explicit CyathiumFilterEngineManager(Profile* profile);
