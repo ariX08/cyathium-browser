@@ -18,33 +18,43 @@ CyathiumURLLoaderThrottle::CyathiumURLLoaderThrottle(
     bool study_mode_enabled,
     bool is_document_request,
     std::vector<std::string> custom_allowed_hosts,
-    std::vector<std::string> custom_blocked_hosts)
+    std::vector<std::string> custom_blocked_hosts,
+    std::vector<std::string> custom_filter_rules,
+    GURL top_frame_url,
+    std::string resource_type)
     : ad_blocking_enabled_(ad_blocking_enabled),
       study_mode_enabled_(study_mode_enabled),
       is_document_request_(is_document_request),
       custom_allowed_hosts_(std::move(custom_allowed_hosts)),
-      custom_blocked_hosts_(std::move(custom_blocked_hosts)) {}
+      custom_blocked_hosts_(std::move(custom_blocked_hosts)),
+      filter_engine_(custom_filter_rules),
+      top_frame_url_(std::move(top_frame_url)),
+      resource_type_(std::move(resource_type)),
+      document_url_(top_frame_url_) {}
 
 CyathiumURLLoaderThrottle::~CyathiumURLLoaderThrottle() = default;
 
 bool CyathiumURLLoaderThrottle::ShouldBlockUrl(const GURL& url) const {
   if (study_mode_enabled_) {
-    const bool allowed = is_document_request_
-                             ? IsAllowedStudyModeUrl(url, custom_allowed_hosts_)
+    const bool allowed =
+        is_document_request_ ? IsAllowedStudyModeUrl(url, custom_allowed_hosts_)
                              : IsAllowedStudyModeResourceUrl(
                                    url, custom_allowed_hosts_);
-    if (!allowed) {
-      return true;
-    }
+    if (!allowed) return true;
   }
-  return ad_blocking_enabled_ &&
-         IsBlockedAdvertisingOrTrackingUrl(url, custom_blocked_hosts_);
+  if (!ad_blocking_enabled_) return false;
+  if (IsBlockedAdvertisingOrTrackingUrl(url, custom_blocked_hosts_)) {
+    return true;
+  }
+  const GURL& context_url =
+      document_url_.is_valid() ? document_url_
+                               : (top_frame_url_.is_valid() ? top_frame_url_
+                                                            : url);
+  return filter_engine_.Evaluate({url, context_url, resource_type_}).block;
 }
 
 void CyathiumURLLoaderThrottle::CancelRequest() {
-  if (cancellation_requested_) {
-    return;
-  }
+  if (cancellation_requested_) return;
   cancellation_requested_ = true;
   if (delegate_) {
     delegate_->CancelWithError(net::ERR_BLOCKED_BY_CLIENT,
@@ -55,9 +65,13 @@ void CyathiumURLLoaderThrottle::CancelRequest() {
 void CyathiumURLLoaderThrottle::WillStartRequest(
     network::ResourceRequest* request,
     bool* /*defer*/) {
-  if (request && ShouldBlockUrl(request->url)) {
-    CancelRequest();
+  if (!request) return;
+  if (request->request_initiator.has_value()) {
+    document_url_ = request->request_initiator->GetURL();
+  } else if (is_document_request_) {
+    document_url_ = request->url;
   }
+  if (ShouldBlockUrl(request->url)) CancelRequest();
 }
 
 void CyathiumURLLoaderThrottle::WillRedirectRequest(

@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "chrome/browser/cyathium/cyathium_filter_engine.h"
 #include "net/url_request/redirect_info.h"
 #include "services/network/public/mojom/url_loader.mojom.h"
 #include "third_party/blink/public/common/loader/url_loader_throttle.h"
@@ -25,7 +26,10 @@ class CyathiumURLLoaderThrottle final : public blink::URLLoaderThrottle {
                             bool study_mode_enabled,
                             bool is_document_request,
                             std::vector<std::string> custom_allowed_hosts,
-                            std::vector<std::string> custom_blocked_hosts);
+                            std::vector<std::string> custom_blocked_hosts,
+                            std::vector<std::string> custom_filter_rules,
+                            GURL top_frame_url,
+                            std::string resource_type);
   ~CyathiumURLLoaderThrottle() override;
 
   CyathiumURLLoaderThrottle(const CyathiumURLLoaderThrottle&) = delete;
@@ -50,6 +54,10 @@ class CyathiumURLLoaderThrottle final : public blink::URLLoaderThrottle {
   const bool is_document_request_;
   const std::vector<std::string> custom_allowed_hosts_;
   const std::vector<std::string> custom_blocked_hosts_;
+  const CyathiumFilterEngine filter_engine_;
+  const GURL top_frame_url_;
+  const std::string resource_type_;
+  GURL document_url_;
   bool cancellation_requested_ = false;
 };
 

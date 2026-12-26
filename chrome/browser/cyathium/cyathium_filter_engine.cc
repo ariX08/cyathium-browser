@@ -45,6 +45,7 @@ bool MatchAt(std::string_view pattern,
              std::string_view text,
              size_t text_offset,
              bool match_case,
+             bool end_anchored,
              std::vector<int8_t>& memo) {
   const size_t width = text.size() + 1;
   const size_t slot = pattern_offset * width + text_offset;
@@ -54,10 +55,10 @@ bool MatchAt(std::string_view pattern,
 
   bool result = false;
   if (pattern_offset == pattern.size()) {
-    result = text_offset == text.size();
+    result = !end_anchored || text_offset == text.size();
   } else if (pattern[pattern_offset] == '*') {
     result = MatchAt(pattern, pattern_offset + 1, text, text_offset,
-                     match_case, memo);
+                     match_case, end_anchored, memo);
     for (size_t i = text_offset; !result && i < text.size(); ++i) {
       result = MatchAt(pattern, pattern_offset + 1, text, i + 1,
                        match_case, memo);
@@ -66,7 +67,7 @@ bool MatchAt(std::string_view pattern,
     result = text_offset == text.size() ||
              (IsSeparator(text[text_offset]) &&
               MatchAt(pattern, pattern_offset + 1, text, text_offset + 1,
-                      match_case, memo));
+                      match_case, end_anchored, memo));
   } else if (text_offset < text.size()) {
     char p = pattern[pattern_offset];
     char t = text[text_offset];
@@ -97,8 +98,8 @@ bool MatchFilterPattern(std::string_view pattern,
   std::vector<int8_t> memo(rows * columns, -1);
   const size_t last_start = start_anchored ? 0 : text.size();
   for (size_t start = 0; start <= last_start; ++start) {
-    if (MatchAt(pattern, 0, text, start, match_case, memo)) {
-      return !end_anchored || start + pattern.size() <= text.size();
+    if (MatchAt(pattern, 0, text, start, match_case, end_anchored, memo)) {
+      return true;
     }
   }
   return false;
@@ -201,14 +202,29 @@ bool MatchesDomainOptions(const Rule& rule, const GURL& document_url) {
   return true;
 }
 
+bool TypeMatches(std::string_view filter_type, std::string_view request_type) {
+  if (filter_type == request_type) return true;
+  if (filter_type == "stylesheet" && request_type == "style") return true;
+  if (filter_type == "xmlhttprequest" && request_type.empty()) return true;
+  if (filter_type == "subdocument" &&
+      (request_type == "frame" || request_type == "iframe" ||
+       request_type == "fencedframe" || request_type == "document")) return true;
+  if (filter_type == "object" &&
+      (request_type == "embed" || request_type == "object")) return true;
+  if (filter_type == "media" &&
+      (request_type == "audio" || request_type == "video" ||
+       request_type == "track")) return true;
+  return false;
+}
+
 bool MatchesTypeOptions(const Rule& rule, std::string_view type) {
-  if (std::ranges::find(rule.excluded_types, type) !=
-      rule.excluded_types.end()) {
-    return false;
+  for (const auto& excluded : rule.excluded_types) {
+    if (TypeMatches(excluded, type)) return false;
   }
   return rule.included_types.empty() ||
-         std::ranges::find(rule.included_types, type) !=
-             rule.included_types.end();
+         std::ranges::any_of(rule.included_types, [&](const auto& included) {
+           return TypeMatches(included, type);
+         });
 }
 
 bool IsThirdParty(const GURL& request_url, const GURL& document_url) {
