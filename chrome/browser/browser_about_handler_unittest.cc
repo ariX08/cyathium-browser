@@ -162,6 +162,15 @@ TEST_F(BrowserAboutHandlerTest, CyathiumSchemeAlias) {
   });
 }
 
+TEST_F(BrowserAboutHandlerTest, CyathiumSchemeAlias) {
+  TestHandleChromeAboutAndChromeSyncRewrite({
+      {GURL("cyathium://settings"), GURL("chrome://settings")},
+      {GURL("cyathium://history"), GURL("chrome://history")},
+      {GURL("cyathium://protection"), GURL("chrome://cyathium")},
+      {GURL("cyathium://cyathium"), GURL("chrome://cyathium")},
+  });
+}
+
 // Ensure that minor BrowserAboutHandler fixup to a URL does not cause us to
 // keep a separate virtual URL, which would not be updated on redirects.
 // See https://crbug.com/40081211.
