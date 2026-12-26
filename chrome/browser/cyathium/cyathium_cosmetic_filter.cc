@@ -126,7 +126,8 @@ void CyathiumCosmeticFilterTabHelper::MaybeCreateForWebContents(
     Profile* profile) {
   if (!web_contents || !profile ||
       !profile->GetPrefs()->GetBoolean(prefs::kAdBlockingEnabled) ||
-      profile->GetPrefs()->GetList(prefs::kCustomCosmeticRules).empty()) {
+      (profile->GetPrefs()->GetList(prefs::kCustomCosmeticRules).empty() &&
+       CyathiumFilterEngineManager::GetSignedCosmeticRules().empty())) {
     return;
   }
   CreateForWebContents(web_contents, profile);
