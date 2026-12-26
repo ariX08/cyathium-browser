@@ -56,6 +56,22 @@
     <section class="allowlist">
       <div class="section-heading">
         <div>
+          <p class="eyebrow">AD &amp; TRACKER PROTECTION</p>
+          <h2>Custom blocked domains</h2>
+        </div>
+        <span class="local-tag">Profile-local rules</span>
+      </div>
+      <p class="section-copy">Add a hostname to block it and its subdomains on every site. These rules supplement the built-in starter list.</p>
+      <form id="addBlockedHostForm" class="add-host">
+        <label for="blockedHostInput" class="sr-only">Domain to block</label>
+        <input id="blockedHostInput" type="text" autocomplete="off" spellcheck="false" placeholder="ads.example.com" required>
+        <button type="submit">Block domain <span aria-hidden="true">+</span></button>
+      </form>
+      <div id="customBlockedHosts" class="host-list" aria-live="polite"></div>
+    </section>
+    <section class="allowlist">
+      <div class="section-heading">
+        <div>
           <p class="eyebrow">STUDY MODE</p>
           <h2>Approved learning sites</h2>
         </div>
