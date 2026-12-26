@@ -21,7 +21,7 @@ TEST(CyathiumCosmeticFilterTest, AppliesNegatedAndGlobalDomains) {
   const auto selectors =
       CyathiumCosmeticFilterTabHelper::GetSelectorsForUrl(
           GURL("https://news.example/story"),
-          {"*##.generic-ad", "example##.ad", "example##.except"});
+          {"*##.generic-ad", "example|~news.example##.ad", "example##.except"});
   EXPECT_EQ(selectors.size(), 2u);
 }
 

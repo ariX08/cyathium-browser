@@ -11,12 +11,14 @@
 #include "base/memory/raw_ptr.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/web_contents_user_data.h"
+#include "url/gurl.h"
 
 class Profile;
 
 namespace content {
 class NavigationHandle;
 class WebContents;
+class RenderFrameHost;
 }
 
 namespace cyathium {
