@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import pathlib
 import subprocess
 import sys
@@ -45,7 +46,7 @@ def main() -> int:
         # history or source files.
         old_umask = None
         if hasattr(pathlib.os, "umask"):
-            old_umask = pathlib.os.umask(0o077)
+            old_umask = os.umask(0o077)
         try:
             subprocess.run(
                 ["openssl", "genpkey", "-algorithm", "RSA", "-aes-256-cbc",

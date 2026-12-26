@@ -44,7 +44,7 @@ CyathiumUI::CyathiumUI(content::WebUI* web_ui)
                      prefs->GetBoolean(cyathium::prefs::kStudyModeEnabled));
 
   const std::string query =
-      web_ui->GetWebContents()->GetLastCommittedURL().query();
+      web_ui->GetWebContents()->GetVisibleURL().query();
   std::string site_host;
   if (base::StartsWith(query, "site=")) {
     site_host = query.substr(5);

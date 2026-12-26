@@ -176,10 +176,14 @@ void CyathiumCosmeticFilterTabHelper::ApplyRules(
   if (!render_frame_host || !document_url.SchemeIsHTTPOrHTTPS()) {
     return;
   }
+  const GURL& top_level_url = web_contents()->GetLastCommittedURL();
+  const std::string& protection_host =
+      top_level_url.SchemeIsHTTPOrHTTPS() ? top_level_url.host()
+                                         : document_url.host();
   for (const auto& value :
        profile_->GetPrefs()->GetList(prefs::kDisabledAdBlockingHosts)) {
     if (value.is_string() &&
-        IsHostOrSubdomainOf(document_url.host(), value.GetString())) {
+        IsHostOrSubdomainOf(protection_host, value.GetString())) {
       return;
     }
   }
@@ -197,7 +201,7 @@ void CyathiumCosmeticFilterTabHelper::ApplyRules(
     return;
   }
   CyathiumProtectionStats::RecordCosmeticRulesApplied(
-      profile_->GetPath(), profile_->IsOffTheRecord(), document_url.host(),
+      profile_->GetPath(), profile_->IsOffTheRecord(), protection_host,
       selectors.size());
 
   base::Value::List selector_values;
