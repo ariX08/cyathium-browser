@@ -6545,7 +6545,10 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
       cyathium_prefs->GetBoolean(cyathium::prefs::kAdBlockingEnabled);
   const bool cyathium_study_mode_enabled =
       cyathium_prefs->GetBoolean(cyathium::prefs::kStudyModeEnabled);
-  if (cyathium_ad_blocking_enabled || cyathium_study_mode_enabled) {
+  const bool is_cyathium_content_request =
+      request.is_outermost_main_frame || request.request_initiator.has_value();
+  if (is_cyathium_content_request &&
+      (cyathium_ad_blocking_enabled || cyathium_study_mode_enabled)) {
     std::vector<std::string> allowed_hosts;
     for (const auto& value :
          cyathium_prefs->GetList(cyathium::prefs::kStudyModeAllowedHosts)) {
