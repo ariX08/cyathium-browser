@@ -1,0 +1,459 @@
+CYATHIUM BROWSER — PROJECT CONTEXT
+Last updated: 2026-12-26 (Asia/Kolkata)
+Purpose: durable handoff document for any AI coding agent or human contributor.
+
+========================================================================
+1. PROJECT IDENTITY
+========================================================================
+
+Product: Cyathium Browser
+Repository: https://github.com/ariX08/cyathium-browser
+Engine: Chromium
+Initial product target: Windows x64 desktop
+Development branch: docs/cyathium-prd-rd
+Base branch: main
+Current implementation PR: https://github.com/ariX08/cyathium-browser/pull/1
+Current branch head when this file was drafted: 79cfb79cc171dca6cc00225981b3f297af22fda7
+
+Cyathium is an independent Chromium-based browser project. The goal is not
+a superficial Chromium reskin or an extension bundle. Cyathium should add
+native privacy protection, a strict but configurable Study Mode, a coherent
+product identity, and a polished browser experience while preserving
+Chromium's sandbox, Site Isolation, certificate validation, and security
+update architecture.
+
+The initial priority is a practical Windows x64 desktop browser. Do not
+quietly expand scope to mobile or ChromeOS until desktop is stable.
+
+========================================================================
+2. WORKING AGREEMENTS FOR EVERY AI AGENT
+========================================================================
+
+This file is the project's durable source of truth for handoffs. Every agent
+that changes code MUST update this file in the same PR/branch after each
+meaningful implementation milestone. The update must include:
+
+- The date/time in Asia/Kolkata.
+- The latest branch HEAD commit SHA after its code/document changes.
+- What was actually implemented, with exact repository paths.
+- What was tested and the actual result. Distinguish tests written from tests
+  executed.
+- Build/CI status, including when no build was performed.
+- Known regressions, risks, incomplete wiring, and the next concrete tasks.
+- Updated PR status and changed-file counts where available.
+
+Do not leave stale claims in this file. If a feature is removed or changed,
+update the earlier status rather than merely appending a contradictory note.
+Do not claim a feature is complete because files exist. A feature is complete
+only after its runtime integration and relevant tests have been validated.
+
+Development workflow:
+1. Work on docs/cyathium-prd-rd while PR #1 is open unless the project owner
+   explicitly creates/chooses another branch.
+2. Fetch the latest file content and blob SHA before each edit. Do not reuse
+   stale file SHAs after another edit.
+3. Keep commits narrowly scoped and use descriptive commit messages.
+4. Preserve Chromium's existing security invariants. Do not disable sandbox,
+   Site Isolation, origin checks, certificate validation, or security updates.
+5. Never make IP-range blocking the primary ad-blocking technique. Shared
+   CDN/hosting IPs can carry unrelated legitimate content.
+6. Never expose browsing history or URLs to a remote service merely to make a
+   local blocking decision. Any future remote list update must be separate
+   from the request path and have integrity/provenance controls.
+7. Do not claim the browser builds, launches, or passes tests without actual
+   build/test evidence.
+8. Use Chromium's formatting, GN dependency rules, WebUI patterns, and tests.
+9. Do not add large dependencies or vendor code without checking version,
+   license, maintenance, binary size, and update strategy.
+10. Update this file after every milestone. A new agent must read it before
+    modifying code.
+
+========================================================================
+3. PRODUCT REQUIREMENTS AND DESIGN DIRECTION
+========================================================================
+
+Core pillars:
+A. Native ad and tracker protection:
+   - Browser-native request filtering, not an extension-only solution.
+   - First-party, third-party, redirect, and resource-context awareness.
+   - Support a maintained filter-list format/engine as a later milestone.
+   - Cosmetic filtering and per-site controls are planned.
+   - Local decisions on the navigation/request critical path.
+   - Explainable block reasons and counters are planned.
+
+B. Study Mode:
+   - Explicit user enablement (off by default).
+   - Default-deny for ordinary web destinations while enabled.
+   - Curated education allowlist plus user-managed approved hosts.
+   - Redirects and network subresource origins must also be evaluated.
+   - Browser-owned pages and the control center must remain usable.
+   - Clear block page with a path back to Study Mode settings.
+   - Hostname filtering is not page-content classification. It cannot promise
+     to classify every page or every embedded item on a mixed-use service.
+
+C. Privacy and security:
+   - No default telemetry or history upload.
+   - Existing Chromium security boundaries must remain intact.
+   - Filter-list updates need integrity, freshness, rollback and provenance.
+   - Avoid overclaiming protection coverage.
+
+D. Product identity:
+   - Use Cyathium naming, metadata, and product artwork.
+   - Users should not be exposed to unfinished Chromium labels where a safe,
+     maintained Cyathium alias or label is possible.
+   - Chromium internal architecture can remain underneath a product alias.
+
+E. Desktop UX:
+   - Production-quality, fast, accessible, responsive UI.
+   - Light appearance with automatic dark appearance.
+   - Avoid clutter, fake data, placeholder controls, heavy animations, and
+     unearned "protected" claims.
+   - Keep internal controls clear, keyboard accessible, and understandable.
+
+Detailed requirements:
+- docs/cyathium/PRODUCT_REQUIREMENTS.md
+- docs/cyathium/RESEARCH_AND_DEVELOPMENT.md
+- docs/cyathium/README.md
+
+========================================================================
+4. CURRENT IMPLEMENTATION SNAPSHOT
+========================================================================
+
+Snapshot commit: 79cfb79cc171dca6cc00225981b3f297af22fda7
+Snapshot date: 2026-12-26
+PR #1: open; GitHub reported mergeable at the last API check.
+PR change count at snapshot: 29 files, 2,324 additions, 23 deletions.
+CI/check runs at snapshot: zero check runs. No local Chromium build or
+runtime smoke test has been run in this environment.
+
+Implemented foundations:
+
+4.1 Profile preferences
+Paths:
+- chrome/browser/cyathium/cyathium_prefs.h
+- Registered in chrome/browser/chrome_content_browser_client.cc
+
+Preferences:
+- cyathium.ad_blocking.enabled (default true)
+- cyathium.study_mode.enabled (default false)
+- cyathium.study_mode.allowed_hosts
+- cyathium.ad_blocking.custom_blocked_hosts
+
+4.2 Request policy and native URLLoader throttle
+Paths:
+- chrome/browser/cyathium/cyathium_protection_policy.h
+- chrome/browser/cyathium/cyathium_protection_policy.cc
+- chrome/browser/cyathium/cyathium_url_loader_throttle.h
+- chrome/browser/cyathium/cyathium_url_loader_throttle.cc
+- chrome/browser/cyathium/BUILD.gn
+- Integrated in ChromeContentBrowserClient::CreateURLLoaderThrottles in
+  chrome/browser/chrome_content_browser_client.cc
+
+Current behavior:
+- Small built-in hostname seed for known ad/tracking endpoints.
+- User-defined blocked hostnames and subdomain matching.
+- Hostname boundary matching avoids suffix lookalikes.
+- Request checks at start and redirect.
+- Study Mode evaluates web document requests and external network resource
+  origins; selected browser-owned/data/blob resource schemes are handled
+  separately.
+- Request decisions are local; there is no network lookup on the request path.
+- Web-content scope checks outermost main frame or a present request initiator.
+
+Known limitation:
+This is a small hostname seed, not a complete ABP/EasyList/uBlock-compatible
+engine. It does not yet implement cosmetic rules, scriptlets, element hiding,
+resource replacement, list updater, per-request counters, or reliable coverage
+of all ad/tracker endpoints.
+
+4.3 Study Mode navigation enforcement
+Paths:
+- chrome/browser/cyathium/cyathium_navigation_throttle.h
+- chrome/browser/cyathium/cyathium_navigation_throttle.cc
+- Integrated into CreateThrottlesForNavigation and
+  CreateThrottlesForCommitWithoutUrlLoader in
+  chrome/browser/chrome_content_browser_client.cc
+
+Current behavior:
+- Default-deny non-approved web document destinations when enabled.
+- Checks initial navigation and redirect.
+- Adds a no-loader commit check.
+- Allows a small curated learning-host seed plus user-managed hosts.
+- Has a local error page with a general reason and link to the control center.
+
+Known limitation:
+A hostname allowlist is not semantic page classification. Learning platforms
+may need their static/CDN/API hosts added. Host allowlisting cannot guarantee
+that every path or embedded item on an approved mixed-use host is educational.
+
+4.4 Cyathium Control Center
+Paths:
+- chrome/browser/ui/webui/cyathium/BUILD.gn
+- chrome/browser/ui/webui/cyathium/cyathium_ui.h
+- chrome/browser/ui/webui/cyathium/cyathium_ui.cc
+- chrome/browser/ui/webui/cyathium/cyathium_handler.h
+- chrome/browser/ui/webui/cyathium/cyathium_handler.cc
+- chrome/browser/resources/cyathium/BUILD.gn
+- chrome/browser/resources/cyathium/index.html
+- chrome/browser/resources/cyathium/app.css
+- chrome/browser/resources/cyathium/app.js
+- registered via chrome/browser/ui/webui/chrome_web_ui_configs.cc
+- GN wired via chrome/browser/ui/webui/BUILD.gn
+
+Current route: chrome://cyathium
+Current controls:
+- Ad/tracker protection toggle.
+- Study Mode toggle.
+- User-managed approved learning host list.
+- User-managed blocked-domain list.
+- Profile-local persistent preferences.
+- Responsive light/dark visual style.
+
+Known limitation:
+This is a standalone control center, not yet part of the main browser Settings
+navigation or toolbar. Verify build_webui resource generation, WebUI source
+registration, message handlers, UI interactions, and keyboard accessibility.
+
+4.5 Product branding
+Paths:
+- chrome/app/theme/chromium/BRANDING
+- chrome/app/theme/chromium/product_logo.svg
+
+The product metadata and SVG mark have been changed to Cyathium.
+Not yet completed:
+- All Windows installer/executable metadata and icons.
+- All raster icon sizes and platform-specific artwork.
+- About/version/first-run branding.
+- Toolbar and taskbar icon coverage.
+- Full product audit for remaining Chromium/Google UI strings.
+
+4.6 Tests
+Path:
+- chrome/browser/cyathium/cyathium_protection_policy_unittest.cc
+- Test target declared as unit_tests in chrome/browser/cyathium/BUILD.gn.
+
+Tests written cover:
+- Known built-in ad/tracker hostname matching.
+- Lookalike domain safety.
+- Custom blocked hostnames and subdomains.
+- Curated education-host allow rules.
+- Known blocked categories.
+- Custom approved hosts and hostname boundaries.
+- Unknown destination default-deny.
+- Study Mode external subresource origins and data/blob exceptions.
+- Browser-owned pages.
+
+IMPORTANT: These tests have been written but NOT EXECUTED. Also verify that
+the new unit_tests target is included in Chromium's test target aggregation
+or is directly buildable by the intended GN/Ninja target.
+
+========================================================================
+5. INTERNAL URL IDENTITY DECISION
+========================================================================
+
+User asked why the control center used chrome://cyathium and whether Brave
+uses chrome://brave.
+
+Verified product convention:
+- Brave exposes brave:// URLs.
+- Brave's own engineering documentation describes brave:// as an alias for
+  chrome://, not a completely separate privileged WebUI system.
+- Brave registers its alias scheme as standard/secure and rewrites it to
+  chrome:// before Chromium's trusted WebUI controller handles the request.
+- This preserves Chromium's existing WebUI trust/process model.
+
+Sources inspected:
+- Brave engineering wiki:
+  https://github.com/brave/brave-browser/wiki/Adding-a-protocol-scheme-to-Brave
+- Brave ContentClient implementation:
+  brave/brave-core common/brave_content_client.cc
+- Brave scheme alias handling:
+  brave/brave-core chromium_src/chrome/browser/browser_about_handler.cc
+  brave/brave-core chromium_src/chrome/browser/ui/navigator/browser_navigator.cc
+
+Cyathium decision:
+Implement cyathium:// as a browser-owned alias to an existing trusted
+chrome:// WebUI, rather than introducing a brand-new privileged WebUI scheme.
+
+Recommended first user-facing route:
+- cyathium://settings -> chrome://cyathium
+- Optionally add cyathium://cyathium as a backwards-compatible alias.
+
+Implementation should:
+1. Add a Cyathium scheme constant.
+2. Register it at startup as standard and secure; evaluate CORS/savable
+   registration based on the exact Chromium request/resource requirements.
+3. Rewrite cyathium://settings to chrome://cyathium before normal WebUI routing.
+4. Ensure address bar input is classified as a URL, not a search query.
+5. Ensure browser-initiated NavigateParams paths also normalize the alias.
+6. Ensure copies/display strings use Cyathium-facing URLs where appropriate.
+7. Prevent web pages from abusing the alias as an external-protocol escape.
+8. Add URL rewrite/omnibox unit tests where practical.
+9. Keep chrome:// compatibility routes internal if needed, but do not promote
+   them as Cyathium's normal user-facing product URLs until alias behavior is
+   verified in a real build.
+
+Do NOT simply change HTML links from chrome:// to cyathium:// without
+registering and rewriting the scheme. Do NOT create a new trusted renderer
+scheme unless the Chromium WebUI, process-lock, security, CSP, and resource
+loading implications are understood and tested.
+
+========================================================================
+6. FILE MAP — MOST IMPORTANT ENTRY POINTS
+========================================================================
+
+Product/browser startup:
+- chrome/common/chrome_content_client.cc
+  AddAdditionalSchemes() is the embedder hook for registering the Cyathium
+  URL scheme at startup.
+- chrome/browser/chrome_content_browser_client.cc
+  BrowserURLHandlerCreated() registers URL rewrite pairs. This file also
+  registers profile prefs and attaches the native request/navigation throttles.
+- chrome/browser/browser_about_handler.cc
+  HandleChromeAboutAndChromeSyncRewrite() is already in Chromium's URL handler
+  chain and is a candidate place to normalize cyathium:// to chrome://.
+- chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.cc
+  GetInputTypeForScheme() decides whether typed schemes are treated as URLs.
+- chrome/browser/ui/navigator/browser_navigator.cc
+  Programmatic browser navigation path; inspect before assuming URL handler
+  rewriting covers every browser-initiated path.
+- components/omnibox/browser/omnibox_text_util.cc
+  URL display/copy formatting. Investigate if the internal chrome:// origin
+  needs a Cyathium-facing alias when users copy a page URL.
+
+WebUI:
+- chrome/browser/ui/webui/chrome_web_ui_configs.cc
+- chrome/browser/ui/webui/BUILD.gn
+- chrome/browser/resources/cyathium/*
+- chrome/browser/ui/webui/cyathium/*
+
+Filtering:
+- chrome/browser/cyathium/*
+- chrome/browser/chrome_content_browser_client.cc
+
+Branding:
+- chrome/app/theme/chromium/BRANDING
+- chrome/app/theme/chromium/product_logo.svg
+- chrome/app/theme/BUILD.gn
+- chrome/app/theme/theme_resources.grd
+- chrome/app/theme/default_100_percent/chromium/*
+- chrome/app/theme/default_200_percent/chromium/*
+
+========================================================================
+7. PRIORITIZED NEXT MILESTONES
+========================================================================
+
+MILESTONE 1 — Cyathium URL alias (next immediate task)
+- Implement cyathium://settings alias safely.
+- Use the Brave alias pattern rather than a new privileged WebUI scheme.
+- Wire URL scheme registration and URL rewrite before WebUI routing.
+- Ensure omnibox classification does not turn cyathium:// into search.
+- Consider visible/display/copy URL behavior.
+- Add tests and update this file.
+
+MILESTONE 2 — Stabilize current native code
+- Inspect all Cyathium C++ code against this exact Chromium revision.
+- Fix include/dependency/style issues.
+- Verify WebUI generated resources and chrome://resources imports.
+- Ensure prefs and handlers are correctly registered.
+- Ensure request throttle doesn't block browser internal requests or break
+  legitimate cross-origin dependencies.
+- Integrate policy tests into a runnable unit-test target.
+- Build the smallest relevant GN/Ninja targets first.
+
+MILESTONE 3 — Real filter engine
+- Research current Chromium Subresource Filter, Brave adblock-rust and other
+  maintainable engine integration paths.
+- Compare correctness, performance, list format support, cosmetic filtering,
+  scriptlet needs, licensing, maintenance and binary-size impact.
+- Do not claim full ad blocking based on a host seed.
+- Add maintained filter lists, updater integrity, provenance UI, update
+  rollback, counters, per-site overrides, and filter diagnostics as separate
+  testable work.
+
+MILESTONE 4 — Browser controls and onboarding
+- Add toolbar button and a coherent site-protection popup.
+- Add main Settings integration instead of a standalone page only.
+- Add per-site controls and visible state.
+- Add first-run explanation/onboarding without fake demo data.
+
+MILESTONE 5 — Full Windows identity
+- Replace remaining Chromium product/installer/raster/icon/version assets.
+- Verify taskbar, window, about, installer, shortcuts, and uninstaller branding.
+- Review all remaining Chromium/Google visible strings for appropriate
+  product ownership and license attribution.
+
+MILESTONE 6 — Release engineering
+- Wire build/test CI appropriate for a Chromium fork.
+- Build and run Windows x64.
+- Test new profile, upgrade profile, incognito, guest, blocked and allowed
+  destinations, redirects, external subresources, service workers, extensions,
+  downloads and internal pages.
+- Security review before claiming stable/release-ready.
+
+========================================================================
+8. BUILD AND VALIDATION STATUS
+========================================================================
+
+At this snapshot:
+- No local source checkout/build environment was available to this agent.
+- No GN generation or Ninja compilation was run.
+- No Windows executable was produced.
+- No runtime smoke test was performed.
+- The policy tests were added, not run.
+- GitHub head had zero CI check runs at the last check.
+- PR #1 was open and reported mergeable in the latest full PR API response.
+
+Never turn these statements into "build passes" unless new evidence exists.
+
+Suggested first local validation sequence for a Chromium checkout:
+- Run GN generation for a Cyathium output directory.
+- Build the relevant browser target with Ninja for the target OS.
+- Build/run the Cyathium policy unit tests after confirming the test target is
+  wired into GN.
+- Launch with a fresh profile and test the real address bar and control center.
+Use the exact platform build arguments from the checked-in Chromium build
+configuration; do not blindly copy an old command into a different revision.
+
+========================================================================
+9. CURRENT OPEN RISKS / THINGS TO RECHECK
+========================================================================
+
+- The scheme alias is not yet implemented at this snapshot. The current
+  control center route remains chrome://cyathium.
+- The WebUI build target and resource generation have not been built.
+- Check that chrome/browser/ui/webui/cyathium/cyathium_ui.cc includes all
+  headers it uses and follows Chromium line formatting.
+- Review the C++ constructor and type signatures for URLLoaderThrottle and
+  NavigationThrottle against the current branch.
+- Verify the request scope (is_outermost_main_frame or request_initiator)
+  is correct for subresources, workers, service workers, and browser-internal
+  loads. Avoid broad false blocking.
+- Verify Study Mode's no-loader commit behavior and local error page under
+  same-document, reload, history, BFCache, and prerender cases.
+- The current filter seed is not a maintained filter list.
+- The custom allowlist is hostname-based. Some sites depend on multiple hosts.
+- The brand file and one SVG do not constitute full application rebranding.
+- Ensure the product's BSD/Chromium attribution and third-party license
+  obligations remain intact.
+
+========================================================================
+10. AGENT HANDOFF CHECKLIST
+========================================================================
+
+Before editing:
+[ ] Read this entire PROJECT_CONTEXT.txt.
+[ ] Fetch latest PR #1 metadata and current branch head.
+[ ] Inspect the relevant source files from the current branch, not memory.
+[ ] Check whether another agent has already changed the target file.
+
+After editing:
+[ ] Add or update tests.
+[ ] Update GN dependency wiring.
+[ ] Check formatting, include order and exact API signatures.
+[ ] Record actual build/test/CI outcome, including failures or unavailable runs.
+[ ] Update this PROJECT_CONTEXT.txt in the same branch.
+[ ] Update the PR description if scope or status materially changed.
+[ ] Report commit SHA, PR URL, changed files, and honest test status.
+
+END OF PROJECT CONTEXT
