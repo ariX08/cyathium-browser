@@ -5075,6 +5075,7 @@ source_set("core_unit_tests") {
     "//chrome/browser/actor",
     "//chrome/browser/actor:test_support",
     "//chrome/browser/content_settings",
+    "//chrome/browser/cyathium:unit_tests",
     "//chrome/browser/content_settings:content_settings_factory",
     "//chrome/browser/devtools",
     "//chrome/browser/enterprise",
