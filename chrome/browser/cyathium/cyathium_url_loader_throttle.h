@@ -28,6 +28,7 @@ class CyathiumURLLoaderThrottle final : public blink::URLLoaderThrottle {
                             bool is_document_request,
                             std::vector<std::string> custom_allowed_hosts,
                             std::vector<std::string> custom_blocked_hosts,
+                            std::vector<std::string> disabled_ad_blocking_hosts,
                             std::shared_ptr<const CyathiumFilterEngine> filter_engine,
                             GURL top_frame_url,
                             std::string resource_type);
@@ -55,6 +56,7 @@ class CyathiumURLLoaderThrottle final : public blink::URLLoaderThrottle {
   const bool is_document_request_;
   const std::vector<std::string> custom_allowed_hosts_;
   const std::vector<std::string> custom_blocked_hosts_;
+  const std::vector<std::string> disabled_ad_blocking_hosts_;
   const std::shared_ptr<const CyathiumFilterEngine> filter_engine_;
   const GURL top_frame_url_;
   const std::string resource_type_;

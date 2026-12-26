@@ -1804,6 +1804,7 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
   registry->RegisterListPref(cyathium::prefs::kCustomBlockedHosts);
   registry->RegisterListPref(cyathium::prefs::kCustomFilterRules);
   registry->RegisterListPref(cyathium::prefs::kCustomCosmeticRules);
+  registry->RegisterListPref(cyathium::prefs::kDisabledAdBlockingHosts);
   registry->RegisterBooleanPref(prefs::kDisable3DAPIs, false);
   registry->RegisterBooleanPref(prefs::kEnableHyperlinkAuditing, true);
   // Register user prefs for mapping SitePerProcess and IsolateOrigins in
@@ -6565,10 +6566,17 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
       }
     }
     std::vector<std::string> custom_blocked_hosts;
+    std::vector<std::string> disabled_ad_blocking_hosts;
     for (const auto& value :
          cyathium_prefs->GetList(cyathium::prefs::kCustomBlockedHosts)) {
       if (value.is_string()) {
         custom_blocked_hosts.push_back(value.GetString());
+      }
+    }
+    for (const auto& value :
+         cyathium_prefs->GetList(cyathium::prefs::kDisabledAdBlockingHosts)) {
+      if (value.is_string()) {
+        disabled_ad_blocking_hosts.push_back(value.GetString());
       }
     }
     std::shared_ptr<const cyathium::CyathiumFilterEngine> filter_engine;
@@ -6598,7 +6606,8 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
     result.push_back(std::make_unique<cyathium::CyathiumURLLoaderThrottle>(
         cyathium_ad_blocking_enabled, cyathium_study_mode_enabled,
         is_document_request, std::move(allowed_hosts),
-        std::move(custom_blocked_hosts), std::move(filter_engine),
+        std::move(custom_blocked_hosts), std::move(disabled_ad_blocking_hosts),
+        std::move(filter_engine),
         std::move(top_frame_url), std::move(resource_type)));
   }
 

@@ -19,6 +19,7 @@ CyathiumURLLoaderThrottle::CyathiumURLLoaderThrottle(
     bool is_document_request,
     std::vector<std::string> custom_allowed_hosts,
     std::vector<std::string> custom_blocked_hosts,
+    std::vector<std::string> disabled_ad_blocking_hosts,
     std::shared_ptr<const CyathiumFilterEngine> filter_engine,
     GURL top_frame_url,
     std::string resource_type)
@@ -27,6 +28,7 @@ CyathiumURLLoaderThrottle::CyathiumURLLoaderThrottle(
       is_document_request_(is_document_request),
       custom_allowed_hosts_(std::move(custom_allowed_hosts)),
       custom_blocked_hosts_(std::move(custom_blocked_hosts)),
+      disabled_ad_blocking_hosts_(std::move(disabled_ad_blocking_hosts)),
       filter_engine_(std::move(filter_engine)),
       top_frame_url_(std::move(top_frame_url)),
       resource_type_(std::move(resource_type)),
@@ -43,13 +45,18 @@ bool CyathiumURLLoaderThrottle::ShouldBlockUrl(const GURL& url) const {
     if (!allowed) return true;
   }
   if (!ad_blocking_enabled_) return false;
-  if (IsBlockedAdvertisingOrTrackingUrl(url, custom_blocked_hosts_)) {
-    return true;
-  }
   const GURL& context_url =
       top_frame_url_.is_valid()
           ? top_frame_url_
           : (document_url_.is_valid() ? document_url_ : url);
+  for (const std::string& disabled_host : disabled_ad_blocking_hosts_) {
+    if (IsHostOrSubdomainOf(context_url.host(), disabled_host)) {
+      return false;
+    }
+  }
+  if (IsBlockedAdvertisingOrTrackingUrl(url, custom_blocked_hosts_)) {
+    return true;
+  }
   return filter_engine_ &&
          filter_engine_->Evaluate({url, context_url, resource_type_}).block;
 }
