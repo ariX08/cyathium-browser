@@ -40,51 +40,6 @@ bool IsSeparator(char c) {
          c != '%';
 }
 
-bool MatchAt(std::string_view pattern,
-             size_t pattern_offset,
-             std::string_view text,
-             size_t text_offset,
-             bool match_case,
-             bool end_anchored,
-             std::vector<int8_t>& memo) {
-  const size_t width = text.size() + 1;
-  const size_t slot = pattern_offset * width + text_offset;
-  if (memo[slot] != -1) {
-    return memo[slot] != 0;
-  }
-
-  bool result = false;
-  if (pattern_offset == pattern.size()) {
-    result = !end_anchored || text_offset == text.size();
-  } else if (pattern[pattern_offset] == '*') {
-    result = MatchAt(pattern, pattern_offset + 1, text, text_offset,
-                     match_case, end_anchored, memo);
-    for (size_t i = text_offset; !result && i < text.size(); ++i) {
-      result = MatchAt(pattern, pattern_offset + 1, text, i + 1,
-                       match_case, memo);
-    }
-  } else if (pattern[pattern_offset] == '^') {
-    result = text_offset == text.size() ||
-             (IsSeparator(text[text_offset]) &&
-              MatchAt(pattern, pattern_offset + 1, text, text_offset + 1,
-                      match_case, end_anchored, memo));
-  } else if (text_offset < text.size()) {
-    char p = pattern[pattern_offset];
-    char t = text[text_offset];
-    if (!match_case) {
-      p = base::ToLowerASCII(p);
-      t = base::ToLowerASCII(t);
-    }
-    if (p == t) {
-      result = MatchAt(pattern, pattern_offset + 1, text, text_offset + 1,
-                       match_case, memo);
-    }
-  }
-
-  memo[slot] = result ? 1 : 0;
-  return result;
-}
-
 bool MatchFilterPattern(std::string_view pattern,
                         std::string_view text,
                         bool match_case,
@@ -93,16 +48,68 @@ bool MatchFilterPattern(std::string_view pattern,
   if (pattern.empty()) {
     return false;
   }
-  const size_t rows = pattern.size() + 1;
-  const size_t columns = text.size() + 1;
-  std::vector<int8_t> memo(rows * columns, -1);
-  const size_t last_start = start_anchored ? 0 : text.size();
-  for (size_t start = 0; start <= last_start; ++start) {
-    if (MatchAt(pattern, 0, text, start, match_case, end_anchored, memo)) {
-      return true;
-    }
+
+  // Greedy wildcard matching avoids allocating a pattern-by-URL matrix on the
+  // request hot path. An unanchored rule receives an implicit leading '*'.
+  std::string unanchored_pattern;
+  if (!start_anchored) {
+    unanchored_pattern.reserve(pattern.size() + 1);
+    unanchored_pattern.push_back('*');
+    unanchored_pattern.append(pattern);
+    pattern = unanchored_pattern;
   }
-  return false;
+
+  size_t pattern_offset = 0;
+  size_t text_offset = 0;
+  size_t last_star = std::string_view::npos;
+  size_t last_star_text_offset = 0;
+  while (text_offset < text.size()) {
+    if (pattern_offset == pattern.size()) {
+      return !end_anchored;
+    }
+
+    const char token = pattern[pattern_offset];
+    if (token == '*' ) {
+      last_star = pattern_offset++;
+      last_star_text_offset = text_offset;
+      continue;
+    }
+    if (token == '^' &&
+        (text_offset == text.size() || IsSeparator(text[text_offset]))) {
+      ++pattern_offset;
+      if (text_offset < text.size()) {
+        ++text_offset;
+      }
+      continue;
+    }
+
+    char expected = token;
+    char actual = text[text_offset];
+    if (!match_case) {
+      expected = base::ToLowerASCII(expected);
+      actual = base::ToLowerASCII(actual);
+    }
+    if (expected == actual) {
+      ++pattern_offset;
+      ++text_offset;
+      continue;
+    }
+
+    if (last_star != std::string_view::npos) {
+      pattern_offset = last_star + 1;
+      text_offset = ++last_star_text_offset;
+      continue;
+    }
+    return false;
+  }
+
+  // A separator anchor can match the end of the URL without consuming a
+  // character. Trailing wildcards also match an empty suffix.
+  while (pattern_offset < pattern.size() &&
+         (pattern[pattern_offset] == '*' || pattern[pattern_offset] == '^')) {
+    ++pattern_offset;
+  }
+  return pattern_offset == pattern.size();
 }
 
 bool MatchDomain(std::string_view host, std::string_view domain) {
