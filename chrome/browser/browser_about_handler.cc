@@ -21,6 +21,7 @@
 #include "components/policy/core/browser/url_list/policy_blocklist_service.h"
 #include "components/policy/core/browser/url_list/url_blocklist_manager.h"
 #include "content/public/common/content_features.h"
+#include "content/public/common/url_constants.h"
 #include "extensions/buildflags/buildflags.h"
 
 namespace {
@@ -51,6 +52,17 @@ bool HandleChromeAboutAndChromeSyncRewrite(
   // confident it won't be triggered.
   DCHECK(url->IsAboutBlank() || url->IsAboutSrcdoc() ||
          !url->SchemeIs(url::kAboutScheme));
+
+  // Normalize Cyathium-facing URLs to Chromium trusted WebUI URLs.
+  // cyathium://settings is the product entry point for chrome://cyathium.
+  if (url->SchemeIs(content::kCyathiumUIScheme)) {
+    GURL::Replacements replacements;
+    replacements.SetSchemeStr(content::kChromeUIScheme);
+    if (url->host() == "settings") {
+      replacements.SetHostStr("cyathium");
+    }
+    *url = url->ReplaceComponents(replacements);
+  }
 
   // Only handle chrome: URLs.
   if (!url->SchemeIs(content::kChromeUIScheme)) {
