@@ -90,7 +90,7 @@ CyathiumNavigationThrottle::CheckCurrentDestination(bool can_block_request) {
   error_page += reason;
   error_page +=
       "</p><p>To change your approved learning sites, open "
-      "<a href='chrome://cyathium'>Cyathium Control Center</a>.</p></main>"
+      "<a href='cyathium://protection'>Cyathium Control Center</a>.</p></main>"
       "</html>";
   return {BLOCK_REQUEST, net::ERR_BLOCKED_BY_CLIENT, std::move(error_page)};
 }
