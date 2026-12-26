@@ -4,7 +4,7 @@ Cyathium is an in-development, security-first desktop browser project built on t
 
 The project aims to combine a carefully redesigned native browser experience with built-in advertising and tracker protection, strong privacy defaults, and a strict Study Mode for approved educational destinations.
 
-> **Development status:** planning and engineering research. The Cyathium browser UI, native ad blocker and Study Mode are not yet implemented or ready for everyday use.
+> **Development status:** early implementation. The current development branch contains Cyathium product branding, a native `chrome://cyathium` control center, profile preferences, a local hostname-based request-filtering foundation, and Study Mode navigation checks. This is not yet a complete filter-list blocker or a release-ready browser; the build and tests still need to be run.
 
 ## Product documentation
 
