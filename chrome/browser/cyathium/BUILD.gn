@@ -14,6 +14,8 @@ source_set("cyathium") {
     "cyathium_navigation_throttle.h",
     "cyathium_prefs.h",
     "cyathium_protection_policy.cc",
+    "cyathium_protection_stats.cc",
+    "cyathium_protection_stats.h",
     "cyathium_protection_policy.h",
     "cyathium_url_loader_throttle.cc",
     "cyathium_url_loader_throttle.h",
@@ -39,6 +41,7 @@ source_set("unit_tests") {
     "cyathium_cosmetic_filter_unittest.cc",
     "cyathium_filter_engine_unittest.cc",
     "cyathium_protection_policy_unittest.cc",
+    "cyathium_protection_stats_unittest.cc",
   ]
   deps = [
     ":cyathium",
