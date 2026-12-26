@@ -15,6 +15,8 @@ inline constexpr char kCustomBlockedHosts[] =
     "cyathium.ad_blocking.custom_blocked_hosts";
 inline constexpr char kCustomFilterRules[] =
     "cyathium.ad_blocking.custom_filter_rules";
+inline constexpr char kCustomCosmeticRules[] =
+    "cyathium.ad_blocking.custom_cosmetic_rules";
 
 }  // namespace cyathium::prefs
 

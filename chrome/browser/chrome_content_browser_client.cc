@@ -1803,6 +1803,7 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
   registry->RegisterListPref(cyathium::prefs::kStudyModeAllowedHosts);
   registry->RegisterListPref(cyathium::prefs::kCustomBlockedHosts);
   registry->RegisterListPref(cyathium::prefs::kCustomFilterRules);
+  registry->RegisterListPref(cyathium::prefs::kCustomCosmeticRules);
   registry->RegisterBooleanPref(prefs::kDisable3DAPIs, false);
   registry->RegisterBooleanPref(prefs::kEnableHyperlinkAuditing, true);
   // Register user prefs for mapping SitePerProcess and IsolateOrigins in
@@ -6077,6 +6078,8 @@ void ChromeContentBrowserClient::CreateThrottlesForNavigation(
       registry.GetNavigationHandle().GetWebContents()->GetBrowserContext());
   if (profile && !profile->IsTopChromeWebUIProfile()) {
     cyathium::CyathiumNavigationThrottle::MaybeCreateAndAdd(registry, profile);
+    cyathium::CyathiumCosmeticFilterTabHelper::MaybeCreateForWebContents(
+        registry.GetNavigationHandle().GetWebContents(), profile);
   }
 }
 
