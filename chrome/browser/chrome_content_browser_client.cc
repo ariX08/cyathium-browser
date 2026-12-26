@@ -91,6 +91,9 @@
 #include "chrome/browser/contextual_tasks/contextual_tasks_url_loader_throttle.h"
 #include "chrome/browser/contextual_tasks/contextual_tasks_utils.h"
 #include "chrome/browser/contextual_tasks/guest_opener_user_data.h"
+#include "chrome/browser/cyathium/cyathium_navigation_throttle.h"
+#include "chrome/browser/cyathium/cyathium_prefs.h"
+#include "chrome/browser/cyathium/cyathium_url_loader_throttle.h"
 #include "chrome/browser/custom_handlers/protocol_handler_registry_factory.h"
 #include "chrome/browser/data_saver/data_saver.h"
 #include "chrome/browser/defaults.h"
@@ -1794,6 +1797,9 @@ void ChromeContentBrowserClient::RegisterLocalStatePrefs(
 // static
 void ChromeContentBrowserClient::RegisterProfilePrefs(
     user_prefs::PrefRegistrySyncable* registry) {
+  registry->RegisterBooleanPref(cyathium::prefs::kAdBlockingEnabled, true);
+  registry->RegisterBooleanPref(cyathium::prefs::kStudyModeEnabled, false);
+  registry->RegisterListPref(cyathium::prefs::kStudyModeAllowedHosts);
   registry->RegisterBooleanPref(prefs::kDisable3DAPIs, false);
   registry->RegisterBooleanPref(prefs::kEnableHyperlinkAuditing, true);
   // Register user prefs for mapping SitePerProcess and IsolateOrigins in
@@ -6061,11 +6067,21 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
 void ChromeContentBrowserClient::CreateThrottlesForNavigation(
     content::NavigationThrottleRegistry& registry) {
   CreateAndAddChromeThrottlesForNavigation(registry);
+  Profile* profile = Profile::FromBrowserContext(
+      registry.GetNavigationHandle().GetWebContents()->GetBrowserContext());
+  if (profile && !profile->IsTopChromeWebUIProfile()) {
+    cyathium::CyathiumNavigationThrottle::MaybeCreateAndAdd(registry, profile);
+  }
 }
 
 void ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
     content::NavigationThrottleRegistry& registry) {
   CreateAndAddChromeThrottlesForCommitWithoutUrlLoader(registry);
+  Profile* profile = Profile::FromBrowserContext(
+      registry.GetNavigationHandle().GetWebContents()->GetBrowserContext());
+  if (profile && !profile->IsTopChromeWebUIProfile()) {
+    cyathium::CyathiumNavigationThrottle::MaybeCreateAndAdd(registry, profile);
+  }
 }
 
 std::vector<std::unique_ptr<content::CommitDeferringCondition>>
@@ -6519,6 +6535,29 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
   // never carry the internal X-Chrome-offline header either.
   if (profile->IsTopChromeWebUIProfile()) {
     return result;
+  }
+
+  // Cyathium evaluates filtering decisions locally. Never perform an
+  // asynchronous reputation lookup on the request critical path.
+  const auto* cyathium_prefs = profile->GetPrefs();
+  const bool cyathium_ad_blocking_enabled =
+      cyathium_prefs->GetBoolean(cyathium::prefs::kAdBlockingEnabled);
+  const bool cyathium_study_mode_enabled =
+      cyathium_prefs->GetBoolean(cyathium::prefs::kStudyModeEnabled);
+  if (cyathium_ad_blocking_enabled || cyathium_study_mode_enabled) {
+    std::vector<std::string> allowed_hosts;
+    for (const auto& value :
+         cyathium_prefs->GetList(cyathium::prefs::kStudyModeAllowedHosts)) {
+      if (value.is_string()) {
+        allowed_hosts.push_back(value.GetString());
+      }
+    }
+    const bool is_document_request =
+        request.is_outermost_main_frame ||
+        request.destination == network::mojom::RequestDestination::kDocument;
+    result.push_back(std::make_unique<cyathium::CyathiumURLLoaderThrottle>(
+        cyathium_ad_blocking_enabled, cyathium_study_mode_enabled,
+        is_document_request, std::move(allowed_hosts)));
   }
 
 #if BUILDFLAG(ENABLE_OFFLINE_PAGES)
