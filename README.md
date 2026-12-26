@@ -4,7 +4,7 @@ Cyathium is an in-development, security-first desktop browser project built on t
 
 The project aims to combine a carefully redesigned native browser experience with built-in advertising and tracker protection, strong privacy defaults, and a strict Study Mode for approved educational destinations.
 
-> **Development status:** early implementation. The current development branch contains Cyathium product branding, a native `chrome://cyathium` control center, profile preferences, a local hostname-based request-filtering foundation, and Study Mode navigation checks. This is not yet a complete filter-list blocker or a release-ready browser; the build and tests still need to be run.
+> **Development status:** early implementation. The current development branch contains Cyathium product branding, a native protection control center reachable at `cyathium://protection`, a Cyathium-facing alias for Chromium internal pages (for example `cyathium://settings`), profile preferences, a local hostname-based request-filtering foundation, and Study Mode navigation checks. This is not yet a complete filter-list blocker or a release-ready browser; the build and tests still need to be run.
 
 ## Product documentation
 
@@ -21,6 +21,15 @@ The project aims to combine a carefully redesigned native browser experience wit
 - Make Study Mode default-deny for unapproved destinations, with locally stored policy and visible controls.
 - Keep browsing activity local by default and avoid telemetry that uploads browsing history.
 - Measure compatibility, performance and false positives before making comparative security or blocking claims.
+
+## Product-facing internal URLs
+
+Cyathium uses its own `cyathium://` address space for browser-owned pages.
+Examples include `cyathium://settings`, `cyathium://history`, and
+`cyathium://protection`. These are browser-internal aliases that Chromium
+rewrites to the existing trusted WebUI destinations, preserving Chromium's
+WebUI trust and process model rather than creating a separate privileged
+renderer scheme.
 
 ## Source and upstream
 
