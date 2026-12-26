@@ -17,11 +17,13 @@ CyathiumURLLoaderThrottle::CyathiumURLLoaderThrottle(
     bool ad_blocking_enabled,
     bool study_mode_enabled,
     bool is_document_request,
-    std::vector<std::string> custom_allowed_hosts)
+    std::vector<std::string> custom_allowed_hosts,
+    std::vector<std::string> custom_blocked_hosts)
     : ad_blocking_enabled_(ad_blocking_enabled),
       study_mode_enabled_(study_mode_enabled),
       is_document_request_(is_document_request),
-      custom_allowed_hosts_(std::move(custom_allowed_hosts)) {}
+      custom_allowed_hosts_(std::move(custom_allowed_hosts)),
+      custom_blocked_hosts_(std::move(custom_blocked_hosts)) {}
 
 CyathiumURLLoaderThrottle::~CyathiumURLLoaderThrottle() = default;
 
@@ -35,7 +37,8 @@ bool CyathiumURLLoaderThrottle::ShouldBlockUrl(const GURL& url) const {
       return true;
     }
   }
-  return ad_blocking_enabled_ && IsBlockedAdvertisingOrTrackingUrl(url);
+  return ad_blocking_enabled_ &&
+         IsBlockedAdvertisingOrTrackingUrl(url, custom_blocked_hosts_);
 }
 
 void CyathiumURLLoaderThrottle::CancelRequest() {
