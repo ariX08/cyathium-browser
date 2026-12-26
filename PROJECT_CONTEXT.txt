@@ -13,7 +13,7 @@ Initial product target: Windows x64 desktop
 Development branch: docs/cyathium-prd-rd
 Base branch: main
 Current implementation PR: https://github.com/ariX08/cyathium-browser/pull/1
-Implementation snapshot before this context refresh: f2696f8b76da29483bd10d02359a431019017772
+Implementation snapshot before this context refresh: 71e70e26c15fbeaba2cf1a37b32f3a22325ce8ae
 
 Cyathium is an independent Chromium-based browser project. The goal is not
 a superficial Chromium reskin or an extension bundle. Cyathium should add
@@ -119,19 +119,18 @@ Detailed requirements:
 4. CURRENT IMPLEMENTATION SNAPSHOT
 ========================================================================
 
-Implementation snapshot commit: f2696f8b76da29483bd10d02359a431019017772
+Implementation snapshot commit: 71e70e26c15fbeaba2cf1a37b32f3a22325ce8ae
 Snapshot date: 2026-12-26
-PR #1: open, targeting main. GitHub's latest raw PR response reported
-mergeable_state=unknown while recalculating; refresh mergeability before
-any merge decision.
-PR change count at snapshot: 36 files, 2,919 additions, 25 deletions,
-84 commits ahead of main. A fresh compare against main should confirm the
-behind count before the next integration pass.
+PR #1: open, targeting main. The latest raw GitHub pull-request response
+reported mergeable_state=clean. The branch compare showed 85 commits ahead
+of main and 0 commits behind main.
+PR change count at snapshot: 36 files, 2,922 additions, 25 deletions.
 CI/check runs at snapshot: zero check runs and zero commit statuses. No local
 Chromium build, test execution, Windows executable, or runtime smoke test has
 been performed in this environment.
-Important: this context refresh creates a new commit after the implementation
-snapshot above. Fetch the current branch head before the next task.
+Important: this context-file refresh creates a new commit after the
+implementation snapshot above. Fetch the current branch head before the
+next task.
 
 Implemented foundations:
 
@@ -257,6 +256,12 @@ Tests written cover:
 - Unknown destination default-deny.
 - Study Mode external subresource origins and data/blob exceptions.
 - Browser-owned pages.
+
+Additional Cyathium URL tests are written (not executed):
+- chrome/browser/browser_about_handler_unittest.cc: CyathiumSchemeAlias
+  covers settings, history, protection and the compatibility alias.
+- chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier_unittest.cc:
+  CyathiumUrl verifies cyathium is treated as a URL scheme.
 
 IMPORTANT: These tests have been written but NOT EXECUTED. Also verify that
 the new unit_tests target is included in Chromium's test target aggregation
