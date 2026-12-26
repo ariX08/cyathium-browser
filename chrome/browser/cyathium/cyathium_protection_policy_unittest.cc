@@ -51,6 +51,17 @@ TEST(CyathiumProtectionPolicyTest, StudyModeRejectsUnknownDestinations) {
   EXPECT_FALSE(IsAllowedStudyModeUrl(GURL("https://example.com/"), {}));
 }
 
+TEST(CyathiumProtectionPolicyTest, StudyModeBlocksUnapprovedSubresourceOrigins) {
+  EXPECT_FALSE(
+      IsAllowedStudyModeResourceUrl(GURL("https://cdn.example.com/app.js"), {}));
+  EXPECT_TRUE(
+      IsAllowedStudyModeResourceUrl(GURL("https://static.khanacademy.org/app.js"), {}));
+  EXPECT_TRUE(IsAllowedStudyModeResourceUrl(
+      GURL("data:text/plain,lesson"), {}));
+  EXPECT_TRUE(IsAllowedStudyModeResourceUrl(
+      GURL("blob:https://www.khanacademy.org/1234"), {}));
+}
+
 TEST(CyathiumProtectionPolicyTest, KeepsBrowserOwnedPagesAvailable) {
   EXPECT_TRUE(IsAllowedStudyModeUrl(GURL("chrome://cyathium/"), {}));
   EXPECT_TRUE(IsAllowedStudyModeUrl(GURL("about:blank"), {}));
