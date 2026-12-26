@@ -5,6 +5,7 @@
 #ifndef CHROME_BROWSER_CYATHIUM_CYATHIUM_URL_LOADER_THROTTLE_H_
 #define CHROME_BROWSER_CYATHIUM_CYATHIUM_URL_LOADER_THROTTLE_H_
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -27,7 +28,7 @@ class CyathiumURLLoaderThrottle final : public blink::URLLoaderThrottle {
                             bool is_document_request,
                             std::vector<std::string> custom_allowed_hosts,
                             std::vector<std::string> custom_blocked_hosts,
-                            std::vector<std::string> custom_filter_rules,
+                            std::shared_ptr<const CyathiumFilterEngine> filter_engine,
                             GURL top_frame_url,
                             std::string resource_type);
   ~CyathiumURLLoaderThrottle() override;

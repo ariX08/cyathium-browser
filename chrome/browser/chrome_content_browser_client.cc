@@ -6571,12 +6571,11 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
         custom_blocked_hosts.push_back(value.GetString());
       }
     }
-    std::vector<std::string> custom_filter_rules;
-    for (const auto& value :
-         cyathium_prefs->GetList(cyathium::prefs::kCustomFilterRules)) {
-      if (value.is_string()) {
-        custom_filter_rules.push_back(value.GetString());
-      }
+    std::shared_ptr<const cyathium::CyathiumFilterEngine> filter_engine;
+    if (cyathium_ad_blocking_enabled) {
+      filter_engine =
+          cyathium::CyathiumFilterEngineManager::GetForProfile(profile)
+              ->GetEngine();
     }
     const bool is_document_request =
         request.is_outermost_main_frame ||
@@ -6594,7 +6593,7 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
     result.push_back(std::make_unique<cyathium::CyathiumURLLoaderThrottle>(
         cyathium_ad_blocking_enabled, cyathium_study_mode_enabled,
         is_document_request, std::move(allowed_hosts),
-        std::move(custom_blocked_hosts), std::move(custom_filter_rules),
+        std::move(custom_blocked_hosts), std::move(filter_engine),
         std::move(top_frame_url), std::move(resource_type)));
   }
 

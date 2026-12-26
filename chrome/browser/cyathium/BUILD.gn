@@ -7,6 +7,8 @@ source_set("cyathium") {
     "cyathium_cosmetic_filter.cc",
     "cyathium_cosmetic_filter.h",
     "cyathium_filter_engine.cc",
+    "cyathium_filter_engine_manager.cc",
+    "cyathium_filter_engine_manager.h",
     "cyathium_filter_engine.h",
     "cyathium_navigation_throttle.cc",
     "cyathium_navigation_throttle.h",

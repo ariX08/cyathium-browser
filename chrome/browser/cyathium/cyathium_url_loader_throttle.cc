@@ -19,7 +19,7 @@ CyathiumURLLoaderThrottle::CyathiumURLLoaderThrottle(
     bool is_document_request,
     std::vector<std::string> custom_allowed_hosts,
     std::vector<std::string> custom_blocked_hosts,
-    std::vector<std::string> custom_filter_rules,
+    std::shared_ptr<const CyathiumFilterEngine> filter_engine,
     GURL top_frame_url,
     std::string resource_type)
     : ad_blocking_enabled_(ad_blocking_enabled),
@@ -27,7 +27,7 @@ CyathiumURLLoaderThrottle::CyathiumURLLoaderThrottle(
       is_document_request_(is_document_request),
       custom_allowed_hosts_(std::move(custom_allowed_hosts)),
       custom_blocked_hosts_(std::move(custom_blocked_hosts)),
-      filter_engine_(custom_filter_rules),
+      filter_engine_(std::move(filter_engine)),
       top_frame_url_(std::move(top_frame_url)),
       resource_type_(std::move(resource_type)),
       document_url_(top_frame_url_) {}
@@ -50,7 +50,8 @@ bool CyathiumURLLoaderThrottle::ShouldBlockUrl(const GURL& url) const {
       document_url_.is_valid() ? document_url_
                                : (top_frame_url_.is_valid() ? top_frame_url_
                                                             : url);
-  return filter_engine_.Evaluate({url, context_url, resource_type_}).block;
+  return filter_engine_ &&
+         filter_engine_->Evaluate({url, context_url, resource_type_}).block;
 }
 
 void CyathiumURLLoaderThrottle::CancelRequest() {
