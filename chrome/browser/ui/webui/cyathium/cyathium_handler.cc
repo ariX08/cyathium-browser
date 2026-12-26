@@ -10,6 +10,7 @@
 
 #include "base/functional/bind.h"
 #include "base/strings/string_util.h"
+#include "base/strings/string_split.h"
 #include "chrome/browser/cyathium/cyathium_prefs.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/prefs/pref_service.h"
@@ -44,6 +45,10 @@ void CyathiumHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "removeBlockedHost",
       base::BindRepeating(&CyathiumHandler::HandleRemoveBlockedHost,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "setCustomFilterRules",
+      base::BindRepeating(&CyathiumHandler::HandleSetCustomFilterRules,
                           base::Unretained(this)));
 }
 
@@ -154,6 +159,33 @@ void CyathiumHandler::HandleRemoveBlockedHost(const base::Value::List& args) {
     }
   }
   profile_->GetPrefs()->SetList(prefs::kCustomBlockedHosts,
+                                std::move(updated));
+}
+
+void CyathiumHandler::HandleSetCustomFilterRules(
+    const base::Value::List& args) {
+  if (args.size() != 1 || !args[0].is_string()) {
+    return;
+  }
+  const std::string& text = args[0].GetString();
+  if (text.size() > 256 * 1024) {
+    return;
+  }
+
+  base::Value::List updated;
+  size_t line_count = 0;
+  for (const std::string& line :
+       base::SplitString(text, "\\n", base::TRIM_WHITESPACE,
+                         base::SPLIT_WANT_NONEMPTY)) {
+    if (++line_count > 5000 || line.size() > 4096) {
+      return;
+    }
+    if (line.front() == '!' || base::StartsWith(line, "[")) {
+      continue;
+    }
+    updated.Append(line);
+  }
+  profile_->GetPrefs()->SetList(prefs::kCustomFilterRules,
                                 std::move(updated));
 }
 

@@ -8,6 +8,8 @@ const hostInput = document.querySelector('#hostInput');
 const hostList = document.querySelector('#customHosts');
 const blockedHostInput = document.querySelector('#blockedHostInput');
 const blockedHostList = document.querySelector('#customBlockedHosts');
+const filterRulesInput = document.querySelector('#filterRules');
+const filterRuleCount = document.querySelector('#filterRuleCount');
 
 function updateState(input, state, enabled) {
   input.checked = enabled;
@@ -98,5 +100,24 @@ document.querySelector('#addBlockedHostForm').addEventListener('submit', event =
   window.setTimeout(() => window.location.reload(), 180);
 });
 
+function loadFilterRules() {
+  const rules = loadTimeData.getString('customFilterRules');
+  filterRulesInput.value = rules;
+  const count = rules.split('\\n').filter(line => line.trim() && !line.trim().startsWith('!')).length;
+  filterRuleCount.textContent = count + ' custom rule' + (count === 1 ? '' : 's');
+}
+
+document.querySelector('#saveFilterRules').addEventListener('click', () => {
+  const lines = filterRulesInput.value.split('\\n').map(line => line.trim())
+      .filter(line => line && !line.startsWith('!'));
+  if (lines.length > 5000 || lines.some(line => line.length > 4096)) {
+    filterRuleCount.textContent = 'Limit: 5,000 rules, 4,096 characters each.';
+    return;
+  }
+  chrome.send('setCustomFilterRules', [lines.join('\\n')]);
+  filterRuleCount.textContent = 'Saved. Rules apply to new requests.';
+});
+
 renderHosts();
 renderBlockedHosts();
+loadFilterRules();

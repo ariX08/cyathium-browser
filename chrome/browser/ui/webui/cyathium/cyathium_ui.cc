@@ -60,6 +60,16 @@ CyathiumUI::CyathiumUI(content::WebUI* web_ui)
   source->AddString("customBlockedHosts",
                     base::JoinString(blocked_hosts, "\n"));
 
+  std::vector<std::string> custom_filter_rules;
+  for (const auto& value :
+       prefs->GetList(cyathium::prefs::kCustomFilterRules)) {
+    if (value.is_string()) {
+      custom_filter_rules.push_back(value.GetString());
+    }
+  }
+  source->AddString("customFilterRules",
+                    base::JoinString(custom_filter_rules, "\n"));
+
   web_ui->AddMessageHandler(std::make_unique<cyathium::CyathiumHandler>(profile));
 }
 

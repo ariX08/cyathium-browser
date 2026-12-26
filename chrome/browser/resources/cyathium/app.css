@@ -102,3 +102,33 @@ footer a { color: inherit; }
   footer { align-items: flex-start; flex-direction: column; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+
+#filterRules {
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 13px;
+  color: var(--ink);
+  background: var(--surface-soft);
+  font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+#filterRules:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+.filter-actions button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: #243f55;
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}

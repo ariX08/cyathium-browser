@@ -32,7 +32,7 @@
           <span class="state-chip" id="adState">ON</span>
         </div>
         <h2>Ad &amp; tracker protection</h2>
-        <p>Block known advertising and tracking endpoints before requests complete. This initial ruleset is a foundation, not yet a full filter-list engine.</p>
+        <p>Block known advertising and tracking endpoints and evaluate supported network rules before requests complete. This engine currently implements a documented subset of ABP syntax.</p>
         <label class="switch-row">
           <span><strong>Enable protection</strong><small>Applies to new requests in this profile</small></span>
           <input id="adBlocking" type="checkbox">
@@ -68,6 +68,22 @@
         <button type="submit">Block domain <span aria-hidden="true">+</span></button>
       </form>
       <div id="customBlockedHosts" class="host-list" aria-live="polite"></div>
+    </section>
+    <section class="allowlist">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">FILTER ENGINE · NETWORK RULES</p>
+          <h2>Custom filter rules</h2>
+        </div>
+        <span class="local-tag">Profile-local</span>
+      </div>
+      <p class="section-copy">Supports a bounded ABP network-rule subset: URL patterns, ||host anchors, @@ exceptions, resource types, $third-party, $domain= and $important. Cosmetic selectors, scriptlets, redirects and unsupported options are not applied.</p>
+      <label class="sr-only" for="filterRules">Custom network filter rules</label>
+      <textarea id="filterRules" rows="8" spellcheck="false" placeholder="||ads.example^&#10;@@||ads.example/allow^&#10;||tracker.example^$third-party,image"></textarea>
+      <div class="filter-actions">
+        <span id="filterRuleCount" class="muted">Profile-local network rules</span>
+        <button id="saveFilterRules" type="button">Save rules</button>
+      </div>
     </section>
     <section class="allowlist">
       <div class="section-heading">
