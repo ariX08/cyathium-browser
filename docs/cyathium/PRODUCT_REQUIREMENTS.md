@@ -129,6 +129,8 @@ Group settings under understandable areas: Appearance, Privacy & Security, Conte
 
 ### 7.2 Native ad and tracker protection
 
+**Current implementation note (development branch):** a first native URL-loader throttle is wired into Chromium and supports a small built-in hostname seed plus profile-local custom blocked hostnames. This is an early foundation only; it does not yet parse EasyList/uBlock rules, perform cosmetic filtering, expose per-request block statistics or include a signed filter-list updater.
+
 **AD-001 — Native request evaluation**  
 Every eligible web request must be evaluated using at least the request URL, initiator/top-level site, resource type, first-party/third-party relationship and current profile policy. Redirects must be re-evaluated.
 
