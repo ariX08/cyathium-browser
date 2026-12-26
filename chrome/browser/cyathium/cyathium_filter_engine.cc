@@ -297,11 +297,13 @@ bool ParseRule(std::string_view line, Rule* rule) {
                option == "stylesheet" || option == "object" ||
                option == "xmlhttprequest" || option == "subdocument" ||
                option == "font" || option == "media" ||
+               option == "document" || option == "main_frame" ||
                option == "websocket" || option == "other" ||
                option == "~script" || option == "~image" ||
                option == "~stylesheet" || option == "~object" ||
                option == "~xmlhttprequest" || option == "~subdocument" ||
                option == "~font" || option == "~media" ||
+               option == "~document" || option == "~main_frame" ||
                option == "~websocket" || option == "~other") {
       if (option.front() == '~') {
         rule->excluded_types.push_back(option.substr(1));

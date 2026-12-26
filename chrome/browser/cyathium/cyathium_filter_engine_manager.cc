@@ -29,8 +29,8 @@ CyathiumFilterEngineManager* CyathiumFilterEngineManager::GetForProfile(
   auto* manager = static_cast<CyathiumFilterEngineManager*>(
       profile->GetUserData(&g_filter_engine_manager_user_data_key));
   if (!manager) {
-    auto owned_manager =
-        std::make_unique<CyathiumFilterEngineManager>(profile);
+    auto owned_manager = std::unique_ptr<CyathiumFilterEngineManager>(
+        new CyathiumFilterEngineManager(profile));
     manager = owned_manager.get();
     profile->SetUserData(&g_filter_engine_manager_user_data_key,
                          std::move(owned_manager));

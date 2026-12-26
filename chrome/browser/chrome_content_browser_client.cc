@@ -6587,6 +6587,9 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
     }
     std::string resource_type =
         network::RequestDestinationToString(request.destination);
+    if (request.is_outermost_main_frame) {
+      resource_type = "document";
+    }
     if (resource_type == "style") {
       resource_type = "stylesheet";
     }
