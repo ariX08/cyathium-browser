@@ -53,6 +53,10 @@ This is only an estimate. The **gitiles** view may differ.
 This **gitiles** view is the authoritative view, exactly the same as will be
 used when committed.
 
+## Cyathium Product Documentation
+
+*   [Cyathium product documentation](cyathium/README.md) - Product requirements and technical research for the Cyathium browser fork.
+
 ## Document Index
 
 **Note**: this is not an exhaustive list of all documents.
