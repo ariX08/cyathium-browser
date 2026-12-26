@@ -4,6 +4,8 @@
 
 source_set("cyathium") {
   sources = [
+    "cyathium_navigation_throttle.cc",
+    "cyathium_navigation_throttle.h",
     "cyathium_prefs.h",
     "cyathium_protection_policy.cc",
     "cyathium_protection_policy.h",
@@ -13,7 +15,9 @@ source_set("cyathium") {
 
   public_deps = [
     "//base",
+    "//chrome/browser/profiles:profile",
     "//components/prefs",
+    "//content/public/browser",
     "//net",
     "//services/network/public/cpp",
     "//third_party/blink/public/common:headers",
