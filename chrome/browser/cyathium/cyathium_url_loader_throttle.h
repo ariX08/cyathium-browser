@@ -1,0 +1,53 @@
+// Copyright 2026 The Cyathium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef CHROME_BROWSER_CYATHIUM_CYATHIUM_URL_LOADER_THROTTLE_H_
+#define CHROME_BROWSER_CYATHIUM_CYATHIUM_URL_LOADER_THROTTLE_H_
+
+#include <string>
+#include <vector>
+
+#include "third_party/blink/public/common/loader/url_loader_throttle.h"
+
+namespace network {
+struct ResourceRequest;
+}
+
+namespace cyathium {
+
+class CyathiumURLLoaderThrottle final : public blink::URLLoaderThrottle {
+ public:
+  CyathiumURLLoaderThrottle(bool ad_blocking_enabled,
+                            bool study_mode_enabled,
+                            bool is_document_request,
+                            std::vector<std::string> custom_allowed_hosts);
+  ~CyathiumURLLoaderThrottle() override;
+
+  CyathiumURLLoaderThrottle(const CyathiumURLLoaderThrottle&) = delete;
+  CyathiumURLLoaderThrottle& operator=(const CyathiumURLLoaderThrottle&) =
+      delete;
+
+  void WillStartRequest(network::ResourceRequest* request,
+                        bool* /*defer*/) override;
+  void WillRedirectRequest(
+      net::RedirectInfo* redirect_info,
+      const network::mojom::URLResponseHead& /*response_head*/,
+      bool* /*defer*/,
+      network::HttpRequestHeadersUpdateParams* /*headers_update_params*/)
+      override;
+
+ private:
+  bool ShouldBlockUrl(const GURL& url) const;
+  void CancelRequest();
+
+  const bool ad_blocking_enabled_;
+  const bool study_mode_enabled_;
+  const bool is_document_request_;
+  const std::vector<std::string> custom_allowed_hosts_;
+  bool cancellation_requested_ = false;
+};
+
+}  // namespace cyathium
+
+#endif  // CHROME_BROWSER_CYATHIUM_CYATHIUM_URL_LOADER_THROTTLE_H_
