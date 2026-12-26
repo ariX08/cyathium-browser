@@ -2535,7 +2535,10 @@ bool ChromeContentBrowserClient::ShouldAllowMojoJsBindingsForFrame(
 }
 
 bool ChromeContentBrowserClient::IsHandledURL(const GURL& url) {
-  return ProfileIOData::IsHandledURL(url);
+  // cyathium:// is handled by Chromium after BrowserURLHandler rewrites it
+  // to a chrome:// WebUI URL; it must not fall through to an external app.
+  return url.SchemeIs(content::kCyathiumUIScheme) ||
+         ProfileIOData::IsHandledURL(url);
 }
 
 bool ChromeContentBrowserClient::HasCustomSchemeHandler(
