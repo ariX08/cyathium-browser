@@ -49,6 +49,16 @@ CyathiumUI::CyathiumUI(content::WebUI* web_ui)
   }
   source->AddString("studyModeHosts", base::JoinString(allowed_hosts, "\n"));
 
+  std::vector<std::string> blocked_hosts;
+  for (const auto& value :
+       prefs->GetList(cyathium::prefs::kCustomBlockedHosts)) {
+    if (value.is_string()) {
+      blocked_hosts.push_back(value.GetString());
+    }
+  }
+  source->AddString("customBlockedHosts",
+                    base::JoinString(blocked_hosts, "\n"));
+
   web_ui->AddMessageHandler(std::make_unique<cyathium::CyathiumHandler>(profile));
 }
 
