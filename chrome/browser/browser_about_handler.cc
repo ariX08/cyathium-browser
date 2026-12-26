@@ -54,7 +54,8 @@ bool HandleChromeAboutAndChromeSyncRewrite(
          !url->SchemeIs(url::kAboutScheme));
 
   // Normalize Cyathium-facing URLs to Chromium trusted WebUI URLs.
-  // cyathium://settings is the product entry point for chrome://cyathium.
+  // cyathium://settings and cyathium://protection are product-facing
+  // aliases; the virtual URL remains branded while Chromium loads trusted WebUI.
   if (url->SchemeIs(content::kCyathiumUIScheme)) {
     GURL::Replacements replacements;
     replacements.SetSchemeStr(content::kChromeUIScheme);
