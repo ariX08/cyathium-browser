@@ -58,7 +58,7 @@ bool HandleChromeAboutAndChromeSyncRewrite(
   if (url->SchemeIs(content::kCyathiumUIScheme)) {
     GURL::Replacements replacements;
     replacements.SetSchemeStr(content::kChromeUIScheme);
-    if (url->host() == "settings") {
+    if (url->host() == "protection" || url->host() == "cyathium") {
       replacements.SetHostStr("cyathium");
     }
     *url = url->ReplaceComponents(replacements);
