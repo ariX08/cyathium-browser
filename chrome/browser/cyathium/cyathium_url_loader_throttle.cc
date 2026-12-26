@@ -17,6 +17,7 @@ CyathiumURLLoaderThrottle::CyathiumURLLoaderThrottle(
     bool ad_blocking_enabled,
     bool study_mode_enabled,
     bool is_document_request,
+    bool is_top_level_request,
     std::vector<std::string> custom_allowed_hosts,
     std::vector<std::string> custom_blocked_hosts,
     std::vector<std::string> disabled_ad_blocking_hosts,
@@ -28,6 +29,7 @@ CyathiumURLLoaderThrottle::CyathiumURLLoaderThrottle(
     : ad_blocking_enabled_(ad_blocking_enabled),
       study_mode_enabled_(study_mode_enabled),
       is_document_request_(is_document_request),
+      is_top_level_request_(is_top_level_request),
       custom_allowed_hosts_(std::move(custom_allowed_hosts)),
       custom_blocked_hosts_(std::move(custom_blocked_hosts)),
       disabled_ad_blocking_hosts_(std::move(disabled_ad_blocking_hosts)),
@@ -54,9 +56,11 @@ bool CyathiumURLLoaderThrottle::ShouldBlockUrl(const GURL& url) {
   }
   if (!ad_blocking_enabled_) return false;
   const GURL& context_url =
-      top_frame_url_.is_valid()
-          ? top_frame_url_
-          : (document_url_.is_valid() ? document_url_ : url);
+      is_top_level_request_ && document_url_.is_valid()
+          ? document_url_
+          : (top_frame_url_.is_valid()
+                 ? top_frame_url_
+                 : (document_url_.is_valid() ? document_url_ : url));
   for (const std::string& disabled_host : disabled_ad_blocking_hosts_) {
     if (IsHostOrSubdomainOf(context_url.host(), disabled_host)) {
       return false;
@@ -81,11 +85,12 @@ bool CyathiumURLLoaderThrottle::ShouldBlockUrl(const GURL& url) {
 void CyathiumURLLoaderThrottle::CancelRequest(const GURL& blocked_url) {
   if (cancellation_requested_) return;
   cancellation_requested_ = true;
+  const GURL& attribution_url =
+      is_top_level_request_ && document_url_.is_valid()
+          ? document_url_
+          : (top_frame_url_.is_valid() ? top_frame_url_ : document_url_);
   const std::string site_host =
-      top_frame_url_.is_valid()
-          ? top_frame_url_.host()
-          : (document_url_.is_valid() ? document_url_.host()
-                                      : blocked_url.host());
+      attribution_url.is_valid() ? attribution_url.host() : blocked_url.host();
   CyathiumProtectionStats::RecordBlockedRequest(
       profile_path_, off_the_record_, site_host, last_block_category_);
   if (delegate_) {

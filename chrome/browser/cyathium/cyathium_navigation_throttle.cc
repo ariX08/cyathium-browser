@@ -4,6 +4,8 @@
 
 #include "chrome/browser/cyathium/cyathium_navigation_throttle.h"
 
+#include "chrome/browser/cyathium/cyathium_protection_stats.h"
+
 #include <memory>
 #include <string>
 #include <utility>

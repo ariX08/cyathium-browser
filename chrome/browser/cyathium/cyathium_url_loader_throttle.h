@@ -28,6 +28,7 @@ class CyathiumURLLoaderThrottle final : public blink::URLLoaderThrottle {
   CyathiumURLLoaderThrottle(bool ad_blocking_enabled,
                             bool study_mode_enabled,
                             bool is_document_request,
+                            bool is_top_level_request,
                             std::vector<std::string> custom_allowed_hosts,
                             std::vector<std::string> custom_blocked_hosts,
                             std::vector<std::string> disabled_ad_blocking_hosts,
@@ -58,6 +59,7 @@ class CyathiumURLLoaderThrottle final : public blink::URLLoaderThrottle {
   const bool ad_blocking_enabled_;
   const bool study_mode_enabled_;
   const bool is_document_request_;
+  const bool is_top_level_request_;
   const std::vector<std::string> custom_allowed_hosts_;
   const std::vector<std::string> custom_blocked_hosts_;
   const std::vector<std::string> disabled_ad_blocking_hosts_;

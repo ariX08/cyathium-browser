@@ -7,10 +7,9 @@
 
 #include <string>
 
-#include "base/files/file_path.h"
 #include <vector>
 
-#include "chrome/browser/cyathium/cyathium_protection_stats.h"
+#include "base/files/file_path.h"
 #include "content/public/browser/navigation_throttle.h"
 
 class Profile;
