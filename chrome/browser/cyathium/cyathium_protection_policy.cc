@@ -165,4 +165,21 @@ bool IsAllowedStudyModeUrl(
          StudyModeBlockReason::kNone;
 }
 
+bool IsAllowedStudyModeResourceUrl(
+    const GURL& url,
+    const std::vector<std::string>& custom_allowed_hosts) {
+  if (!url.is_valid()) {
+    return false;
+  }
+  if (IsBrowserOwnedScheme(url) || url.SchemeIs("data") ||
+      url.SchemeIs("blob") || url.SchemeIs("filesystem")) {
+    return true;
+  }
+  if (!url.SchemeIsHTTPOrHTTPS()) {
+    return false;
+  }
+  const std::string host = url.host();
+  return IsAllowedEducationHost(host, custom_allowed_hosts);
+}
+
 }  // namespace cyathium
