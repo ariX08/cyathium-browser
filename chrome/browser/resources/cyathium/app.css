@@ -132,3 +132,5 @@ footer a { color: inherit; }
   font-weight: 650;
   cursor: pointer;
 }
+
+#siteControls[hidden] { display: none; }

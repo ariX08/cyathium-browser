@@ -8,6 +8,8 @@
 #include "chrome/browser/cyathium/cyathium_prefs.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "content/public/browser/web_contents.h"
 #include "components/prefs/pref_service.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/events/event.h"
@@ -41,8 +43,16 @@ void CyathiumToolbarButton::OnPressed(const ui::Event& /*event*/) {
   }
 
   if (type_ == Type::kProtection) {
+    GURL protection_url("cyathium://protection");
+    if (content::WebContents* contents =
+            browser_->GetTabStripModel()->GetActiveWebContents()) {
+      const GURL& page_url = contents->GetLastCommittedURL();
+      if (page_url.SchemeIsHTTPOrHTTPS()) {
+        protection_url = GURL("cyathium://protection?site=" + page_url.host());
+      }
+    }
     browser_->OpenGURL(
-        GURL("cyathium://protection"),
+        protection_url,
         ui::mojom::WindowOpenDisposition::kNewForegroundTab);
     return;
   }

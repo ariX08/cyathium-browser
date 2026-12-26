@@ -143,3 +143,18 @@ document.querySelector('#saveCosmeticRules').addEventListener('click', () => {
 });
 
 loadCosmeticRules();
+
+const hasSiteContext = loadTimeData.getBoolean('hasSiteContext');
+const siteHost = loadTimeData.getString('siteHost');
+if (hasSiteContext && siteHost) {
+  const siteControls = document.querySelector('#siteControls');
+  siteControls.hidden = false;
+  document.querySelector('#siteControlTitle').textContent =
+      'Protection for ' + siteHost;
+  const siteProtection = document.querySelector('#siteProtection');
+  siteProtection.checked =
+      loadTimeData.getBoolean('siteProtectionEnabled');
+  siteProtection.addEventListener('change', () => {
+    chrome.send('setSiteProtection', [siteHost, siteProtection.checked]);
+  });
+}
