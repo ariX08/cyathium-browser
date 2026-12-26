@@ -8,7 +8,10 @@
 #include <string>
 #include <vector>
 
+#include "net/url_request/redirect_info.h"
+#include "services/network/public/mojom/url_loader.mojom.h"
 #include "third_party/blink/public/common/loader/url_loader_throttle.h"
+#include "url/gurl.h"
 
 namespace network {
 struct ResourceRequest;
