@@ -19,6 +19,7 @@
 #include "chrome/browser/cyathium/cyathium_prefs.h"
 #include "chrome/browser/cyathium/cyathium_filter_engine_manager.h"
 #include "chrome/browser/cyathium/cyathium_protection_policy.h"
+#include "chrome/browser/cyathium/cyathium_protection_stats.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/navigation_handle.h"
@@ -195,6 +196,9 @@ void CyathiumCosmeticFilterTabHelper::ApplyRules(
   if (selectors.empty()) {
     return;
   }
+  CyathiumProtectionStats::RecordCosmeticRulesApplied(
+      profile_->GetPath(), profile_->IsOffTheRecord(), document_url.host(),
+      selectors.size());
 
   base::Value::List selector_values;
   for (const std::string& selector : selectors) {

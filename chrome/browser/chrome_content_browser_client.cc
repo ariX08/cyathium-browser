@@ -6607,7 +6607,7 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
         cyathium_ad_blocking_enabled, cyathium_study_mode_enabled,
         is_document_request, std::move(allowed_hosts),
         std::move(custom_blocked_hosts), std::move(disabled_ad_blocking_hosts),
-        std::move(filter_engine),
+        std::move(filter_engine), profile->GetPath(), profile->IsOffTheRecord(),
         std::move(top_frame_url), std::move(resource_type)));
   }
 
