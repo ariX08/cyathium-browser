@@ -25,6 +25,16 @@ TEST(CyathiumProtectionPolicyTest, DoesNotBlockLookalikeDomains) {
       GURL("https://notdoubleclick.net/")));
 }
 
+TEST(CyathiumProtectionPolicyTest, BlocksUserDefinedHostsAndSubdomains) {
+  const std::vector<std::string> custom = {"ads.example"};
+  EXPECT_TRUE(IsBlockedAdvertisingOrTrackingUrl(
+      GURL("https://ads.example/banner.js"), custom));
+  EXPECT_TRUE(IsBlockedAdvertisingOrTrackingUrl(
+      GURL("https://cdn.ads.example/banner.js"), custom));
+  EXPECT_FALSE(IsBlockedAdvertisingOrTrackingUrl(
+      GURL("https://ads.example.attacker.test/banner.js"), custom));
+}
+
 TEST(CyathiumProtectionPolicyTest, StudyModeAllowsCuratedEducationHosts) {
   EXPECT_TRUE(IsAllowedStudyModeUrl(
       GURL("https://www.khanacademy.org/math"), {}));
