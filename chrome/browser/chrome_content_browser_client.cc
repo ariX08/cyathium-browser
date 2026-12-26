@@ -6592,6 +6592,8 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
     }
     if (resource_type == "style") {
       resource_type = "stylesheet";
+    } else if (resource_type == "empty") {
+      resource_type = "xmlhttprequest";
     }
     result.push_back(std::make_unique<cyathium::CyathiumURLLoaderThrottle>(
         cyathium_ad_blocking_enabled, cyathium_study_mode_enabled,

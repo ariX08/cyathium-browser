@@ -43,11 +43,19 @@ def main() -> int:
     try:
         # OpenSSL prompts for a passphrase; no passphrase is stored in shell
         # history or source files.
-        subprocess.run(
-            ["openssl", "genpkey", "-algorithm", "RSA", "-aes-256-cbc",
-             "-pkeyopt", "rsa_keygen_bits:2048", "-out", str(private_key)],
-            check=True,
-        )
+        old_umask = None
+        if hasattr(pathlib.os, "umask"):
+            old_umask = pathlib.os.umask(0o077)
+        try:
+            subprocess.run(
+                ["openssl", "genpkey", "-algorithm", "RSA", "-aes-256-cbc",
+                 "-pkeyopt", "rsa_keygen_bits:2048", "-out", str(private_key)],
+                check=True,
+            )
+        finally:
+            if old_umask is not None:
+                pathlib.os.umask(old_umask)
+        private_key.chmod(0o600)
         public_der = subprocess.run(
             ["openssl", "pkey", "-in", str(private_key), "-pubout",
              "-outform", "DER"],

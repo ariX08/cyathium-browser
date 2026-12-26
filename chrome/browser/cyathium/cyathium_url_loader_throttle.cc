@@ -47,9 +47,9 @@ bool CyathiumURLLoaderThrottle::ShouldBlockUrl(const GURL& url) const {
     return true;
   }
   const GURL& context_url =
-      document_url_.is_valid() ? document_url_
-                               : (top_frame_url_.is_valid() ? top_frame_url_
-                                                            : url);
+      top_frame_url_.is_valid()
+          ? top_frame_url_
+          : (document_url_.is_valid() ? document_url_ : url);
   return filter_engine_ &&
          filter_engine_->Evaluate({url, context_url, resource_type_}).block;
 }

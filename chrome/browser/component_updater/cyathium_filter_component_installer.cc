@@ -48,6 +48,11 @@ std::optional<std::vector<std::string>> ReadRuleFile(
     size_t max_line_length,
     bool cosmetic) {
   int64_t file_size = 0;
+  if (!base::PathExists(path)) {
+    return cosmetic ? std::optional<std::vector<std::string>>(
+                          std::vector<std::string>())
+                    : std::nullopt;
+  }
   if (!base::GetFileSize(path, &file_size) || file_size < 0 ||
       static_cast<uint64_t>(file_size) > kMaximumFeedBytes) {
     return std::nullopt;

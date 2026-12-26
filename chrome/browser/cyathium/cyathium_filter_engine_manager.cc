@@ -12,9 +12,9 @@
 #include "base/functional/bind.h"
 #include "chrome/browser/cyathium/cyathium_filter_engine.h"
 #include "chrome/browser/cyathium/cyathium_prefs.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
-#include "chrome/browser/browser_process.h"
 #include "components/prefs/pref_service.h"
 
 namespace cyathium {
