@@ -1,0 +1,52 @@
+# Copyright 2026 The Cyathium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+source_set("cyathium") {
+  sources = [
+    "cyathium_cosmetic_filter.cc",
+    "cyathium_cosmetic_filter.h",
+    "cyathium_filter_engine.cc",
+    "cyathium_filter_engine_manager.cc",
+    "cyathium_filter_engine_manager.h",
+    "cyathium_filter_engine.h",
+    "cyathium_navigation_throttle.cc",
+    "cyathium_navigation_throttle.h",
+    "cyathium_prefs.h",
+    "cyathium_protection_policy.cc",
+    "cyathium_protection_stats.cc",
+    "cyathium_protection_stats.h",
+    "cyathium_protection_policy.h",
+    "cyathium_url_loader_throttle.cc",
+    "cyathium_url_loader_throttle.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//components/prefs",
+    "//content/public/browser",
+    "//content/public/common",
+    "//net",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//third_party/blink/public/common:headers",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [
+    "cyathium_cosmetic_filter_unittest.cc",
+    "cyathium_filter_engine_unittest.cc",
+    "cyathium_protection_policy_unittest.cc",
+    "cyathium_protection_stats_unittest.cc",
+  ]
+  deps = [
+    ":cyathium",
+    "//base",
+    "//testing/gtest",
+    "//url",
+  ]
+}

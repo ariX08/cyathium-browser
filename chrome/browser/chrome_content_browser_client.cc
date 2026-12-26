@@ -91,6 +91,9 @@
 #include "chrome/browser/contextual_tasks/contextual_tasks_url_loader_throttle.h"
 #include "chrome/browser/contextual_tasks/contextual_tasks_utils.h"
 #include "chrome/browser/contextual_tasks/guest_opener_user_data.h"
+#include "chrome/browser/cyathium/cyathium_navigation_throttle.h"
+#include "chrome/browser/cyathium/cyathium_prefs.h"
+#include "chrome/browser/cyathium/cyathium_url_loader_throttle.h"
 #include "chrome/browser/custom_handlers/protocol_handler_registry_factory.h"
 #include "chrome/browser/data_saver/data_saver.h"
 #include "chrome/browser/defaults.h"
@@ -450,6 +453,7 @@
 #include "services/network/public/cpp/permissions_policy/permissions_policy_declaration.h"
 #include "services/network/public/cpp/permissions_policy/permissions_policy_features.h"
 #include "services/network/public/cpp/resource_request.h"
+#include "services/network/public/cpp/request_destination.h"
 #include "services/network/public/cpp/self_deleting_url_loader_factory.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "services/network/public/cpp/web_sandbox_flags.h"
@@ -1794,6 +1798,13 @@ void ChromeContentBrowserClient::RegisterLocalStatePrefs(
 // static
 void ChromeContentBrowserClient::RegisterProfilePrefs(
     user_prefs::PrefRegistrySyncable* registry) {
+  registry->RegisterBooleanPref(cyathium::prefs::kAdBlockingEnabled, true);
+  registry->RegisterBooleanPref(cyathium::prefs::kStudyModeEnabled, false);
+  registry->RegisterListPref(cyathium::prefs::kStudyModeAllowedHosts);
+  registry->RegisterListPref(cyathium::prefs::kCustomBlockedHosts);
+  registry->RegisterListPref(cyathium::prefs::kCustomFilterRules);
+  registry->RegisterListPref(cyathium::prefs::kCustomCosmeticRules);
+  registry->RegisterListPref(cyathium::prefs::kDisabledAdBlockingHosts);
   registry->RegisterBooleanPref(prefs::kDisable3DAPIs, false);
   registry->RegisterBooleanPref(prefs::kEnableHyperlinkAuditing, true);
   // Register user prefs for mapping SitePerProcess and IsolateOrigins in
@@ -2528,7 +2539,10 @@ bool ChromeContentBrowserClient::ShouldAllowMojoJsBindingsForFrame(
 }
 
 bool ChromeContentBrowserClient::IsHandledURL(const GURL& url) {
-  return ProfileIOData::IsHandledURL(url);
+  // cyathium:// is handled by Chromium after BrowserURLHandler rewrites it
+  // to a chrome:// WebUI URL; it must not fall through to an external app.
+  return url.SchemeIs(content::kCyathiumUIScheme) ||
+         ProfileIOData::IsHandledURL(url);
 }
 
 bool ChromeContentBrowserClient::HasCustomSchemeHandler(
@@ -6061,11 +6075,23 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
 void ChromeContentBrowserClient::CreateThrottlesForNavigation(
     content::NavigationThrottleRegistry& registry) {
   CreateAndAddChromeThrottlesForNavigation(registry);
+  Profile* profile = Profile::FromBrowserContext(
+      registry.GetNavigationHandle().GetWebContents()->GetBrowserContext());
+  if (profile && !profile->IsTopChromeWebUIProfile()) {
+    cyathium::CyathiumNavigationThrottle::MaybeCreateAndAdd(registry, profile);
+    cyathium::CyathiumCosmeticFilterTabHelper::MaybeCreateForWebContents(
+        registry.GetNavigationHandle().GetWebContents(), profile);
+  }
 }
 
 void ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
     content::NavigationThrottleRegistry& registry) {
   CreateAndAddChromeThrottlesForCommitWithoutUrlLoader(registry);
+  Profile* profile = Profile::FromBrowserContext(
+      registry.GetNavigationHandle().GetWebContents()->GetBrowserContext());
+  if (profile && !profile->IsTopChromeWebUIProfile()) {
+    cyathium::CyathiumNavigationThrottle::MaybeCreateAndAdd(registry, profile);
+  }
 }
 
 std::vector<std::unique_ptr<content::CommitDeferringCondition>>
@@ -6519,6 +6545,71 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
   // never carry the internal X-Chrome-offline header either.
   if (profile->IsTopChromeWebUIProfile()) {
     return result;
+  }
+
+  // Cyathium evaluates filtering decisions locally. Never perform an
+  // asynchronous reputation lookup on the request critical path.
+  const auto* cyathium_prefs = profile->GetPrefs();
+  const bool cyathium_ad_blocking_enabled =
+      cyathium_prefs->GetBoolean(cyathium::prefs::kAdBlockingEnabled);
+  const bool cyathium_study_mode_enabled =
+      cyathium_prefs->GetBoolean(cyathium::prefs::kStudyModeEnabled);
+  const bool is_cyathium_content_request =
+      request.is_outermost_main_frame || request.request_initiator.has_value();
+  if (is_cyathium_content_request &&
+      (cyathium_ad_blocking_enabled || cyathium_study_mode_enabled)) {
+    std::vector<std::string> allowed_hosts;
+    for (const auto& value :
+         cyathium_prefs->GetList(cyathium::prefs::kStudyModeAllowedHosts)) {
+      if (value.is_string()) {
+        allowed_hosts.push_back(value.GetString());
+      }
+    }
+    std::vector<std::string> custom_blocked_hosts;
+    std::vector<std::string> disabled_ad_blocking_hosts;
+    for (const auto& value :
+         cyathium_prefs->GetList(cyathium::prefs::kCustomBlockedHosts)) {
+      if (value.is_string()) {
+        custom_blocked_hosts.push_back(value.GetString());
+      }
+    }
+    for (const auto& value :
+         cyathium_prefs->GetList(cyathium::prefs::kDisabledAdBlockingHosts)) {
+      if (value.is_string()) {
+        disabled_ad_blocking_hosts.push_back(value.GetString());
+      }
+    }
+    std::shared_ptr<const cyathium::CyathiumFilterEngine> filter_engine;
+    if (cyathium_ad_blocking_enabled) {
+      filter_engine =
+          cyathium::CyathiumFilterEngineManager::GetForProfile(profile)
+              ->GetEngine();
+    }
+    const bool is_document_request =
+        request.is_outermost_main_frame ||
+        request.destination == network::mojom::RequestDestination::kDocument ||
+        network::IsRequestDestinationEmbeddedFrame(request.destination);
+    GURL top_frame_url;
+    if (content::WebContents* web_contents = wc_getter.Run()) {
+      top_frame_url = web_contents->GetLastCommittedURL();
+    }
+    std::string resource_type =
+        network::RequestDestinationToString(request.destination);
+    if (request.is_outermost_main_frame) {
+      resource_type = "document";
+    }
+    if (resource_type == "style") {
+      resource_type = "stylesheet";
+    } else if (resource_type == "empty") {
+      resource_type = "xmlhttprequest";
+    }
+    result.push_back(std::make_unique<cyathium::CyathiumURLLoaderThrottle>(
+        cyathium_ad_blocking_enabled, cyathium_study_mode_enabled,
+        is_document_request, request.is_outermost_main_frame,
+        std::move(allowed_hosts),
+        std::move(custom_blocked_hosts), std::move(disabled_ad_blocking_hosts),
+        std::move(filter_engine), profile->GetPath(), profile->IsOffTheRecord(),
+        std::move(top_frame_url), std::move(resource_type)));
   }
 
 #if BUILDFLAG(ENABLE_OFFLINE_PAGES)

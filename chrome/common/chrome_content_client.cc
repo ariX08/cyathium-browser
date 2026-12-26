@@ -206,6 +206,13 @@ void ChromeContentClient::AddAdditionalSchemes(Schemes* schemes) {
   for (auto* standard_scheme : kChromeStandardURLSchemes)
     schemes->standard_schemes.push_back(standard_scheme);
 
+  // cyathium:// is a product-facing alias that is rewritten to trusted
+  // chrome:// WebUI URLs before controller selection.
+  schemes->standard_schemes.push_back(content::kCyathiumUIScheme);
+  schemes->secure_schemes.push_back(content::kCyathiumUIScheme);
+  schemes->cors_enabled_schemes.push_back(content::kCyathiumUIScheme);
+  schemes->savable_schemes.push_back(content::kCyathiumUIScheme);
+
 #if BUILDFLAG(IS_ANDROID)
   schemes->referrer_schemes.push_back(content::kAndroidAppScheme);
   schemes->referrer_schemes.push_back(web_distiller::kWebDistillerScheme);

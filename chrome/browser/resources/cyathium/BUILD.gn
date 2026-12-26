@@ -1,0 +1,14 @@
+# Copyright 2026 The Cyathium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+import("//ui/webui/resources/tools/build_webui.gni")
+
+build_webui("build") {
+  grd_prefix = "cyathium"
+  static_files = [
+    "app.css",
+    "app.js",
+    "index.html",
+  ]
+}

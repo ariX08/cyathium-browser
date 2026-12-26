@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Cyathium Control Center</title>
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">C</div>
+        <div>
+          <div class="brand-name">Cyathium</div>
+          <div class="brand-caption">Privacy &amp; focus control center</div>
+        </div>
+      </div>
+      <div class="engine-badge"><span></span> Native browser protection</div>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">CONTROL CENTER</p>
+      <h1>Your browsing.<br><span>Your rules.</span></h1>
+      <p class="intro-copy">Protection decisions are made locally by the browser. Your browsing history is not sent to Cyathium.</p>
+    </section>
+    <section id="siteControls" class="allowlist" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">CURRENT SITE</p>
+          <h2 id="siteControlTitle">Protection for this site</h2>
+        </div>
+        <span class="local-tag">Per-site control</span>
+      </div>
+      <label class="switch-row">
+        <span><strong>Enable ad &amp; tracker protection</strong><small>Applies to this site's requests and CSS hiding rules</small></span>
+        <input id="siteProtection" type="checkbox">
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+      <div class="site-stats" aria-label="Protection activity for this site">
+        <div><strong id="siteNetworkBlocked">0</strong><span>Network requests blocked</span></div>
+        <div><strong id="siteStudyModeBlocked">0</strong><span>Study Mode blocks</span></div>
+        <div><strong id="siteCosmeticRulesApplied">0</strong><span>CSS selectors applied</span></div>
+      </div>
+      <p class="section-copy">Counters are local to this browser session and profile. They contain host-level totals, not full URLs. Study Mode and browser security restrictions remain active when ad protection is disabled.</p>
+    </section>
+    <section class="controls" aria-label="Protection controls">
+      <article class="control-card">
+        <div class="card-heading">
+          <div class="icon icon-shield" aria-hidden="true">✳</div>
+          <span class="state-chip" id="adState">ON</span>
+        </div>
+        <h2>Ad &amp; tracker protection</h2>
+        <p>Block known advertising and tracking endpoints and evaluate supported network rules before requests complete. This engine currently implements a documented subset of ABP syntax.</p>
+        <label class="switch-row">
+          <span><strong>Enable protection</strong><small>Applies to new requests in this profile</small></span>
+          <input id="adBlocking" type="checkbox">
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+      </article>
+      <article class="control-card study-card">
+        <div class="card-heading">
+          <div class="icon icon-study" aria-hidden="true">⌁</div>
+          <span class="state-chip quiet" id="studyState">OFF</span>
+        </div>
+        <h2>Study Mode</h2>
+        <p>Default-deny web navigation. Only approved education hosts and browser-owned pages remain accessible while enabled.</p>
+        <label class="switch-row">
+          <span><strong>Enable Study Mode</strong><small>Blocks unapproved sites and redirects</small></span>
+          <input id="studyMode" type="checkbox">
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+      </article>
+    </section>
+    <section class="allowlist">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">AD &amp; TRACKER PROTECTION</p>
+          <h2>Custom blocked domains</h2>
+        </div>
+        <span class="local-tag">Profile-local rules</span>
+      </div>
+      <p class="section-copy">Add a hostname to block it and its subdomains on every site. These rules supplement the built-in starter list.</p>
+      <form id="addBlockedHostForm" class="add-host">
+        <label for="blockedHostInput" class="sr-only">Domain to block</label>
+        <input id="blockedHostInput" type="text" autocomplete="off" spellcheck="false" placeholder="ads.example.com" required>
+        <button type="submit">Block domain <span aria-hidden="true">+</span></button>
+      </form>
+      <div id="customBlockedHosts" class="host-list" aria-live="polite"></div>
+    </section>
+    <section class="allowlist">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">FILTER ENGINE · NETWORK RULES</p>
+          <h2>Custom filter rules</h2>
+        </div>
+        <span class="local-tag">Profile-local</span>
+      </div>
+      <p class="section-copy">Supports a bounded ABP network-rule subset: URL patterns, ||host anchors, @@ exceptions, resource types, $third-party, $domain= and $important. Cosmetic selectors, scriptlets, redirects and unsupported options are not applied.</p>
+      <label class="sr-only" for="filterRules">Custom network filter rules</label>
+      <textarea id="filterRules" rows="8" spellcheck="false" placeholder="||ads.example^&#10;@@||ads.example/allow^&#10;||tracker.example^$third-party,image"></textarea>
+      <div class="filter-actions">
+        <span id="filterRuleCount" class="muted">Profile-local network rules</span>
+        <button id="saveFilterRules" type="button">Save rules</button>
+      </div>
+    </section>
+    <section class="allowlist">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">COSMETIC FILTERING · CSS ONLY</p>
+          <h2>Element hiding rules</h2>
+        </div>
+        <span class="local-tag">Profile-local</span>
+      </div>
+      <p class="section-copy">Use domain##CSS-selector to hide matching page elements, and domain#@#CSS-selector to exempt a selector. These rules run in an isolated world. JavaScript scriptlets and procedural selectors are not supported.</p>
+      <label class="sr-only" for="cosmeticRules">Custom cosmetic CSS rules</label>
+      <textarea id="cosmeticRules" rows="6" spellcheck="false" placeholder="news.example##.advertisement&#10;news.example#@#.advertisement--house"></textarea>
+      <div class="filter-actions">
+        <span id="cosmeticRuleCount" class="muted">CSS-only rules</span>
+        <button id="saveCosmeticRules" type="button">Save CSS rules</button>
+      </div>
+    </section>
+    <section class="allowlist">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">STUDY MODE</p>
+          <h2>Approved learning sites</h2>
+        </div>
+        <span class="local-tag">Stored on this device</span>
+      </div>
+      <p class="section-copy">Cyathium starts with a small, curated education list. Add a hostname to approve it for this profile. Subdomains are included.</p>
+      <form id="addHostForm" class="add-host">
+        <label for="hostInput" class="sr-only">Educational hostname</label>
+        <input id="hostInput" type="text" autocomplete="off" spellcheck="false" placeholder="example.edu" required>
+        <button type="submit">Add site <span aria-hidden="true">+</span></button>
+      </form>
+      <div id="customHosts" class="host-list" aria-live="polite"></div>
+    </section>
+    <footer>
+      <span>CYATHIUM · CHROMIUM-BASED</span>
+      <span>Policies are profile-local · <a href="cyathium://settings">Browser settings</a></span>
+    </footer>
+  </main>
+</body>
+</html>

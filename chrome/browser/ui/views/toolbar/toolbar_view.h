@@ -101,6 +101,8 @@ enum class GlicNudgeTarget {
 };
 
 // The Browser Window's toolbar.
+class CyathiumToolbarButton;
+
 class ToolbarView : public views::AccessiblePaneView,
                     public ui::AcceleratorProvider,
                     public views::AnimationDelegateViews,
@@ -425,6 +427,8 @@ class ToolbarView : public views::AccessiblePaneView,
   raw_ptr<WebUIToolbarWebView> toolbar_webview_ = nullptr;
   raw_ptr<HomeButton> home_ = nullptr;
   raw_ptr<SplitTabsToolbarButton> split_tabs_ = nullptr;
+  raw_ptr<CyathiumToolbarButton> cyathium_protection_button_ = nullptr;
+  raw_ptr<CyathiumToolbarButton> cyathium_study_mode_button_ = nullptr;
   raw_ptr<agents::AgentToolbarButtonsContainer> agent_buttons_container_ =
       nullptr;
   raw_ptr<CustomTabBarView> custom_tab_bar_ = nullptr;
