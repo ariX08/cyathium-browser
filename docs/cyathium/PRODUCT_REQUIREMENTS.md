@@ -6,9 +6,29 @@
 **Product repository:** [ariX08/cyathium-browser](https://github.com/ariX08/cyathium-browser)  
 **Engine:** Chromium  
 **Initial release target:** Windows x64 desktop  
-**Implementation status:** Partial foundation implemented in the associated development PR: product branding, `chrome://cyathium` controls, profile preferences, hostname-seed request filtering and Study Mode navigation checks. Full filter-list compatibility, cosmetic filtering, comprehensive request coverage, toolbar integration, installer assets and build/test verification remain outstanding.
+**Implementation status:** Partial foundation implemented in the associated development PR: product branding, a native protection control center exposed at `cyathium://protection`, the `cyathium://` product URL alias (including `cyathium://settings` and `cyathium://history`), profile preferences, hostname-seed request filtering and Study Mode navigation checks. Full filter-list compatibility, cosmetic filtering, comprehensive request coverage, toolbar integration, installer assets and build/test verification remain outstanding.
 
 ---
+
+## Product-facing internal URL scheme
+
+Cyathium's user-facing internal URLs use the `cyathium://` scheme. The
+development implementation registers that scheme as a standard and secure
+browser scheme and routes it through Chromium's BrowserURLHandler to existing
+trusted `chrome://` WebUI controllers. This is an alias, not a new privileged
+WebUI renderer scheme.
+
+Initial routes:
+- `cyathium://settings` → Chromium Settings WebUI.
+- `cyathium://history` → Chromium History WebUI.
+- `cyathium://protection` → Cyathium Control Center.
+- `cyathium://cyathium` → Cyathium Control Center (compatibility alias).
+
+The original Cyathium URL should remain the virtual/display URL in the
+navigation entry while the browser loads the rewritten trusted destination.
+This behavior must be confirmed by a desktop browser smoke test. Do not use
+direct string replacements in UI links as a substitute for the native scheme
+registration and URL handler.
 
 ## 1. Executive summary
 
