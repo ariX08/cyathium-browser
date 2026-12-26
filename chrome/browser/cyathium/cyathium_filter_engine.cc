@@ -18,7 +18,7 @@ namespace cyathium {
 namespace {
 
 constexpr size_t kMaximumRuleLength = 4096;
-constexpr size_t kMaximumRules = 100000;
+constexpr size_t kMaximumRules = 5000;
 
 struct Rule {
   std::string pattern;
@@ -65,11 +65,20 @@ bool MatchFilterPattern(std::string_view pattern,
   size_t last_star_text_offset = 0;
   while (text_offset < text.size()) {
     if (pattern_offset == pattern.size()) {
-      return !end_anchored;
+      if (!end_anchored) {
+        return true;
+      }
+      if (last_star != std::string_view::npos &&
+          last_star_text_offset < text.size()) {
+        text_offset = ++last_star_text_offset;
+        pattern_offset = last_star + 1;
+        continue;
+      }
+      return false;
     }
 
     const char token = pattern[pattern_offset];
-    if (token == '*' ) {
+    if (token == '*') {
       last_star = pattern_offset++;
       last_star_text_offset = text_offset;
       continue;

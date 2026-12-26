@@ -103,7 +103,7 @@ footer a { color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
 
-#filterRules {
+#filterRules, #cosmeticRules {
   width: 100%;
   min-height: 150px;
   resize: vertical;
@@ -114,7 +114,7 @@ footer a { color: inherit; }
   background: var(--surface-soft);
   font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
 }
-#filterRules:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+#filterRules:focus, #cosmeticRules:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .filter-actions {
   display: flex;
   align-items: center;

@@ -11,6 +11,10 @@
 
 class BrowserWindowInterface;
 
+namespace ui {
+class Event;
+}  // namespace ui
+
 class CyathiumToolbarButton final : public ToolbarButton {
  public:
   enum class Type {

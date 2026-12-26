@@ -10,6 +10,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "components/prefs/pref_service.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
+#include "ui/events/event.h"
 #include "url/gurl.h"
 
 CyathiumToolbarButton::CyathiumToolbarButton(
@@ -34,7 +35,7 @@ CyathiumToolbarButton::CyathiumToolbarButton(
 
 CyathiumToolbarButton::~CyathiumToolbarButton() = default;
 
-void CyathiumToolbarButton::OnPressed(const ui::Event& event) {
+void CyathiumToolbarButton::OnPressed(const ui::Event& /*event*/) {
   if (!browser_ || browser_->IsDeleteScheduled()) {
     return;
   }
@@ -42,7 +43,7 @@ void CyathiumToolbarButton::OnPressed(const ui::Event& event) {
   if (type_ == Type::kProtection) {
     browser_->OpenGURL(
         GURL("cyathium://protection"),
-        ui::mojom::WindowOpenDisposition::NEW_FOREGROUND_TAB);
+        ui::mojom::WindowOpenDisposition::kNewForegroundTab);
     return;
   }
 

@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "base/check.h"
 #include "base/functional/bind.h"
 #include "chrome/browser/cyathium/cyathium_filter_engine.h"
 #include "chrome/browser/cyathium/cyathium_prefs.h"
