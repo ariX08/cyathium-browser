@@ -17,6 +17,7 @@ The project aims to combine a carefully redesigned native browser experience wit
 - Preserve Chromium's sandbox, Site Isolation, certificate validation and security-update foundations.
 - Make network-level ad and tracker blocking a native browser capability.
 - Use domain- and request-context filtering as the primary blocking strategy; IP intelligence is supplemental.
+- Provide profile-local custom blocked domains and a strict Study Mode allowlist for web navigations and external subresource origins.
 - Make Study Mode default-deny for unapproved destinations, with locally stored policy and visible controls.
 - Keep browsing activity local by default and avoid telemetry that uploads browsing history.
 - Measure compatibility, performance and false positives before making comparative security or blocking claims.
