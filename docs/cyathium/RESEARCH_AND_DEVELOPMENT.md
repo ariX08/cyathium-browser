@@ -65,7 +65,21 @@ This is a valuable native integration point, but the existing product use is pri
 
 **R&D conclusion:** preserve the existing component's strengths and integration points, but do not assume that enabling the existing Chromium ad filter alone delivers Cyathium's target.
 
-### 2.4 Navigation coverage caveat
+### 2.4 Current Cyathium implementation on the development branch
+
+The initial implementation has now been added on the development branch after the source reconnaissance above:
+
+- Native profile preferences control ad blocking, Study Mode, custom blocked hostnames and custom approved education hostnames.
+- A Cyathium URL-loader throttle is registered from Chromium's browser client and checks requests at start and redirect. Its first matcher uses a conservative built-in hostname seed plus profile-local custom blocked hosts.
+- A Cyathium navigation throttle checks Study Mode document navigations, redirects and no-loader commits.
+- Study Mode is default-deny for non-approved web destinations. The URL-loader policy also checks external network subresources; inline data/blob resources and browser-owned resource schemes are treated separately.
+- Blocked Study Mode document navigations receive a local HTML explanation page.
+- chrome://cyathium provides local toggles, an approved education-host editor and a custom blocked-domain editor.
+- Product metadata and the Cyathium vector product mark have been started.
+
+These changes are not yet a complete filter-list blocker. The implementation still lacks an ABP/uBlock-compatible parser, cosmetic filtering, comprehensive block-reason counters, a toolbar action, signed filter/category updates, a fully curated education dependency catalogue, full installer/raster icon rebranding and an independently verified build. The small built-in domain seed cannot guarantee removal of every advertisement or detect all adult material embedded within an otherwise permitted site.
+
+### 2.5 Navigation coverage caveat
 
 NavigationThrottle is appropriate for browser-process decisions about main-frame and frame navigations. Its own API documentation explicitly notes navigation classes for which throttles may not run, including same-document navigations and certain activations such as prerendering and back-forward cache activation.
 
