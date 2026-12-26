@@ -4,6 +4,8 @@
 
 source_set("cyathium") {
   sources = [
+    "cyathium_filter_engine.cc",
+    "cyathium_filter_engine.h",
     "cyathium_navigation_throttle.cc",
     "cyathium_navigation_throttle.h",
     "cyathium_prefs.h",
@@ -28,7 +30,10 @@ source_set("cyathium") {
 
 source_set("unit_tests") {
   testonly = true
-  sources = [ "cyathium_protection_policy_unittest.cc" ]
+  sources = [
+    "cyathium_filter_engine_unittest.cc",
+    "cyathium_protection_policy_unittest.cc",
+  ]
   deps = [
     ":cyathium",
     "//base",
