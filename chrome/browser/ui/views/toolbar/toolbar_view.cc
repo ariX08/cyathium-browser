@@ -112,6 +112,7 @@
 #include "chrome/browser/ui/views/toolbar/reload_button.h"
 #include "chrome/browser/ui/views/toolbar/split_tabs_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+#include "chrome/browser/ui/views/toolbar/cyathium_toolbar_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_controller.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_divider.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_glic_actor_task_icon.h"
@@ -494,6 +495,15 @@ void ToolbarView::Init() {
     location_bar_ = location_bar_view_;
   } else {
     location_bar_ = toolbar_webview_->GetLocationBar();
+  }
+
+  if (display_mode_ == DisplayMode::kNormal) {
+    cyathium_protection_button_ =
+        AddChildView(std::make_unique<CyathiumToolbarButton>(
+            browser_, CyathiumToolbarButton::Type::kProtection));
+    cyathium_study_mode_button_ =
+        AddChildView(std::make_unique<CyathiumToolbarButton>(
+            browser_, CyathiumToolbarButton::Type::kStudyMode));
   }
 
   auto maybe_add_agent_buttons = [&]() {
