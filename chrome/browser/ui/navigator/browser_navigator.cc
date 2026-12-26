@@ -77,7 +77,6 @@
 #include "content/public/browser/render_view_host.h"
 #include "content/public/browser/site_isolation_policy.h"
 #include "content/public/browser/web_contents.h"
-#include "content/public/common/url_constants.h"
 #include "extensions/buildflags/buildflags.h"
 #include "third_party/blink/public/common/features_generated.h"
 #include "third_party/blink/public/mojom/window_features/window_features.mojom.h"
@@ -262,17 +261,6 @@ bool ShouldForceCaptivePortalSigninIntoCurrentTab(
 // Returns true on success. Otherwise, if changing params leads the browser
 // into an erroneous state, returns false.
 bool AdjustNavigateParamsForURL(NavigateParams* params) {
-  // Normalize product-facing Cyathium URLs before browser navigation logic.
-  if (params->url.SchemeIs(content::kCyathiumUIScheme)) {
-    GURL::Replacements replacements;
-    replacements.SetSchemeStr(content::kChromeUIScheme);
-    if (params->url.host() == "protection" ||
-        params->url.host() == "cyathium") {
-      replacements.SetHostStr("cyathium");
-    }
-    params->url = params->url.ReplaceComponents(replacements);
-  }
-
   // Check for some chrome:// pages which we always want to open in a
   // non-incognito window. Note that even though a ChromeOS guest session is
   // technically an incognito window, these URLs are allowed.
