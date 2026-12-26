@@ -26,9 +26,14 @@ CyathiumURLLoaderThrottle::CyathiumURLLoaderThrottle(
 CyathiumURLLoaderThrottle::~CyathiumURLLoaderThrottle() = default;
 
 bool CyathiumURLLoaderThrottle::ShouldBlockUrl(const GURL& url) const {
-  if (study_mode_enabled_ && is_document_request_ &&
-      !IsAllowedStudyModeUrl(url, custom_allowed_hosts_)) {
-    return true;
+  if (study_mode_enabled_) {
+    const bool allowed = is_document_request_
+                             ? IsAllowedStudyModeUrl(url, custom_allowed_hosts_)
+                             : IsAllowedStudyModeResourceUrl(
+                                   url, custom_allowed_hosts_);
+    if (!allowed) {
+      return true;
+    }
   }
   return ad_blocking_enabled_ && IsBlockedAdvertisingOrTrackingUrl(url);
 }
