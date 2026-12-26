@@ -6,7 +6,7 @@
 **Product repository:** [ariX08/cyathium-browser](https://github.com/ariX08/cyathium-browser)  
 **Engine:** Chromium  
 **Initial release target:** Windows x64 desktop  
-**Implementation status:** Specification only. Product code, UI rebrand, blocker and Study Mode are not yet implemented by this document commit.
+**Implementation status:** Partial foundation implemented in the associated development PR: product branding, `chrome://cyathium` controls, profile preferences, hostname-seed request filtering and Study Mode navigation checks. Full filter-list compatibility, cosmetic filtering, comprehensive request coverage, toolbar integration, installer assets and build/test verification remain outstanding.
 
 ---
 
