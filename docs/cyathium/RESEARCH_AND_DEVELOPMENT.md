@@ -79,6 +79,37 @@ The initial implementation has now been added on the development branch after th
 
 These changes are not yet a complete filter-list blocker. The implementation still lacks an ABP/uBlock-compatible parser, cosmetic filtering, comprehensive block-reason counters, a toolbar action, signed filter/category updates, a fully curated education dependency catalogue, full installer/raster icon rebranding and an independently verified build. The small built-in domain seed cannot guarantee removal of every advertisement or detect all adult material embedded within an otherwise permitted site.
 
+### 2.5 Cyathium internal URL alias implementation
+
+The product-facing `cyathium://` scheme is now registered from
+`ChromeContentClient::AddAdditionalSchemes()` as standard, secure, CORS-enabled
+and savable, following the Brave alias approach. Chromium's
+`HandleChromeAboutAndChromeSyncRewrite()` URL handler converts the branded
+scheme to the existing trusted `chrome://` destination before WebUI controller
+selection. The omnibox scheme classifier recognizes `cyathium` as a URL, and
+`ChromeContentBrowserClient::IsHandledURL()` keeps it inside the browser.
+
+Current aliases:
+- `cyathium://settings` → `chrome://settings`
+- `cyathium://history` → `chrome://history`
+- `cyathium://protection` and `cyathium://cyathium` → `chrome://cyathium`
+
+The BrowserNavigator pre-rewrite was intentionally removed. Chromium's
+navigation controller preserves the original virtual URL while applying the
+BrowserURLHandler rewrite to the URL loaded by the renderer. This is the
+intended way to retain a Cyathium-branded address in the omnibox while
+reusing Chromium's trusted WebUI process and binding model. A real runtime
+test is still required to verify address-bar display, history entries, copied
+URLs, typed input, bookmarks, and browser-initiated versus link-initiated
+navigation.
+
+Regression tests were added to:
+- `chrome/browser/browser_about_handler_unittest.cc`
+- `chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier_unittest.cc`
+
+The tests have not been executed because no Chromium build environment is
+available in this session.
+
 ### 2.5 Navigation coverage caveat
 
 NavigationThrottle is appropriate for browser-process decisions about main-frame and frame navigations. Its own API documentation explicitly notes navigation classes for which throttles may not run, including same-document navigations and certain activations such as prerendering and back-forward cache activation.
