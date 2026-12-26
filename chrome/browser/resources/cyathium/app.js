@@ -105,18 +105,18 @@ document.querySelector('#addBlockedHostForm').addEventListener('submit', event =
 function loadFilterRules() {
   const rules = loadTimeData.getString('customFilterRules');
   filterRulesInput.value = rules;
-  const count = rules.split('\\n').filter(line => line.trim() && !line.trim().startsWith('!')).length;
+  const count = rules.split('\n').filter(line => line.trim() && !line.trim().startsWith('!')).length;
   filterRuleCount.textContent = count + ' custom rule' + (count === 1 ? '' : 's');
 }
 
 document.querySelector('#saveFilterRules').addEventListener('click', () => {
-  const lines = filterRulesInput.value.split('\\n').map(line => line.trim())
+  const lines = filterRulesInput.value.split('\n').map(line => line.trim())
       .filter(line => line && !line.startsWith('!'));
   if (lines.length > 5000 || lines.some(line => line.length > 4096)) {
     filterRuleCount.textContent = 'Limit: 5,000 rules, 4,096 characters each.';
     return;
   }
-  chrome.send('setCustomFilterRules', [lines.join('\\n')]);
+  chrome.send('setCustomFilterRules', [lines.join('\n')]);
   filterRuleCount.textContent = 'Saved. Rules apply to new requests.';
 });
 
@@ -127,18 +127,18 @@ loadFilterRules();
 function loadCosmeticRules() {
   const rules = loadTimeData.getString('customCosmeticRules');
   cosmeticRulesInput.value = rules;
-  const count = rules.split('\\n').filter(line => line.trim() && !line.trim().startsWith('!')).length;
+  const count = rules.split('\n').filter(line => line.trim() && !line.trim().startsWith('!')).length;
   cosmeticRuleCount.textContent = count + ' CSS rule' + (count === 1 ? '' : 's');
 }
 
 document.querySelector('#saveCosmeticRules').addEventListener('click', () => {
-  const lines = cosmeticRulesInput.value.split('\\n').map(line => line.trim())
+  const lines = cosmeticRulesInput.value.split('\n').map(line => line.trim())
       .filter(line => line && !line.startsWith('!'));
   if (lines.length > 5000 || lines.some(line => line.length > 1536)) {
     cosmeticRuleCount.textContent = 'Limit: 5,000 rules, 1,536 characters each.';
     return;
   }
-  chrome.send('setCustomCosmeticRules', [lines.join('\\n')]);
+  chrome.send('setCustomCosmeticRules', [lines.join('\n')]);
   cosmeticRuleCount.textContent = 'Saved. CSS rules apply on page navigation.';
 });
 

@@ -179,7 +179,7 @@ void CyathiumHandler::HandleSetCustomFilterRules(
   base::Value::List updated;
   size_t line_count = 0;
   for (const std::string& line :
-       base::SplitString(text, "\\n", base::TRIM_WHITESPACE,
+       base::SplitString(text, "\n", base::TRIM_WHITESPACE,
                          base::SPLIT_WANT_NONEMPTY)) {
     if (++line_count > 5000 || line.size() > 4096) {
       return;
@@ -206,7 +206,7 @@ void CyathiumHandler::HandleSetCustomCosmeticRules(
   base::Value::List updated;
   size_t line_count = 0;
   for (const std::string& line :
-       base::SplitString(text, "\\n", base::TRIM_WHITESPACE,
+       base::SplitString(text, "\n", base::TRIM_WHITESPACE,
                          base::SPLIT_WANT_NONEMPTY)) {
     if (++line_count > 5000 || line.size() > 1536) {
       return;
