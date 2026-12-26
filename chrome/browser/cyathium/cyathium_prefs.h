@@ -13,6 +13,8 @@ inline constexpr char kStudyModeAllowedHosts[] =
     "cyathium.study_mode.allowed_hosts";
 inline constexpr char kCustomBlockedHosts[] =
     "cyathium.ad_blocking.custom_blocked_hosts";
+inline constexpr char kCustomFilterRules[] =
+    "cyathium.ad_blocking.custom_filter_rules";
 
 }  // namespace cyathium::prefs
 

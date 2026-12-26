@@ -453,6 +453,7 @@
 #include "services/network/public/cpp/permissions_policy/permissions_policy_declaration.h"
 #include "services/network/public/cpp/permissions_policy/permissions_policy_features.h"
 #include "services/network/public/cpp/resource_request.h"
+#include "services/network/public/cpp/request_destination.h"
 #include "services/network/public/cpp/self_deleting_url_loader_factory.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "services/network/public/cpp/web_sandbox_flags.h"
@@ -1801,6 +1802,7 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
   registry->RegisterBooleanPref(cyathium::prefs::kStudyModeEnabled, false);
   registry->RegisterListPref(cyathium::prefs::kStudyModeAllowedHosts);
   registry->RegisterListPref(cyathium::prefs::kCustomBlockedHosts);
+  registry->RegisterListPref(cyathium::prefs::kCustomFilterRules);
   registry->RegisterBooleanPref(prefs::kDisable3DAPIs, false);
   registry->RegisterBooleanPref(prefs::kEnableHyperlinkAuditing, true);
   // Register user prefs for mapping SitePerProcess and IsolateOrigins in
@@ -6566,13 +6568,31 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
         custom_blocked_hosts.push_back(value.GetString());
       }
     }
+    std::vector<std::string> custom_filter_rules;
+    for (const auto& value :
+         cyathium_prefs->GetList(cyathium::prefs::kCustomFilterRules)) {
+      if (value.is_string()) {
+        custom_filter_rules.push_back(value.GetString());
+      }
+    }
     const bool is_document_request =
         request.is_outermost_main_frame ||
-        request.destination == network::mojom::RequestDestination::kDocument;
+        request.destination == network::mojom::RequestDestination::kDocument ||
+        network::IsRequestDestinationEmbeddedFrame(request.destination);
+    GURL top_frame_url;
+    if (content::WebContents* web_contents = wc_getter.Run()) {
+      top_frame_url = web_contents->GetLastCommittedURL();
+    }
+    std::string resource_type =
+        network::RequestDestinationToString(request.destination);
+    if (resource_type == "style") {
+      resource_type = "stylesheet";
+    }
     result.push_back(std::make_unique<cyathium::CyathiumURLLoaderThrottle>(
         cyathium_ad_blocking_enabled, cyathium_study_mode_enabled,
         is_document_request, std::move(allowed_hosts),
-        std::move(custom_blocked_hosts)));
+        std::move(custom_blocked_hosts), std::move(custom_filter_rules),
+        std::move(top_frame_url), std::move(resource_type)));
   }
 
 #if BUILDFLAG(ENABLE_OFFLINE_PAGES)
