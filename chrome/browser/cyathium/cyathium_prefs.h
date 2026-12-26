@@ -11,6 +11,8 @@ inline constexpr char kAdBlockingEnabled[] = "cyathium.ad_blocking.enabled";
 inline constexpr char kStudyModeEnabled[] = "cyathium.study_mode.enabled";
 inline constexpr char kStudyModeAllowedHosts[] =
     "cyathium.study_mode.allowed_hosts";
+inline constexpr char kCustomBlockedHosts[] =
+    "cyathium.ad_blocking.custom_blocked_hosts";
 
 }  // namespace cyathium::prefs
 
