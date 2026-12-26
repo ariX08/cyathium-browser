@@ -37,7 +37,7 @@ The current main commit inspected for this research is:
 - Commit position: **1782441**
 - Commit message is an upstream Chromium autoroll, which indicates that main is an actively rolling development line.
 
-The root README still identifies the tree as Chromium. No Cyathium browser shell, blocker or Study Mode implementation was established by the source inspection in this document milestone.
+The source reconnaissance was performed before the implementation commits on this branch. The initial implementation that follows it now adds Cyathium product branding, a profile-local control center, a hostname-seed URL loader throttle and a Study Mode navigation throttle. These are foundational controls only: the branch does not yet contain a full EasyList/uBlock-compatible engine, cosmetic filtering, complete worker/subresource policy, toolbar controls or a verified Windows build.
 
 ### 2.2 Relevant Chromium code already present
 
