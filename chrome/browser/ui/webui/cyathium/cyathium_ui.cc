@@ -70,6 +70,16 @@ CyathiumUI::CyathiumUI(content::WebUI* web_ui)
   source->AddString("customFilterRules",
                     base::JoinString(custom_filter_rules, "\n"));
 
+  std::vector<std::string> custom_cosmetic_rules;
+  for (const auto& value :
+       prefs->GetList(cyathium::prefs::kCustomCosmeticRules)) {
+    if (value.is_string()) {
+      custom_cosmetic_rules.push_back(value.GetString());
+    }
+  }
+  source->AddString("customCosmeticRules",
+                    base::JoinString(custom_cosmetic_rules, "\n"));
+
   web_ui->AddMessageHandler(std::make_unique<cyathium::CyathiumHandler>(profile));
 }
 

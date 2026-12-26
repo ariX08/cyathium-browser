@@ -50,6 +50,10 @@ void CyathiumHandler::RegisterMessages() {
       "setCustomFilterRules",
       base::BindRepeating(&CyathiumHandler::HandleSetCustomFilterRules,
                           base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "setCustomCosmeticRules",
+      base::BindRepeating(&CyathiumHandler::HandleSetCustomCosmeticRules,
+                          base::Unretained(this)));
 }
 
 void CyathiumHandler::HandleSetAdBlocking(const base::Value::List& args) {
@@ -186,6 +190,33 @@ void CyathiumHandler::HandleSetCustomFilterRules(
     updated.Append(line);
   }
   profile_->GetPrefs()->SetList(prefs::kCustomFilterRules,
+                                std::move(updated));
+}
+
+void CyathiumHandler::HandleSetCustomCosmeticRules(
+    const base::Value::List& args) {
+  if (args.size() != 1 || !args[0].is_string()) {
+    return;
+  }
+  const std::string& text = args[0].GetString();
+  if (text.size() > 256 * 1024) {
+    return;
+  }
+
+  base::Value::List updated;
+  size_t line_count = 0;
+  for (const std::string& line :
+       base::SplitString(text, "\\n", base::TRIM_WHITESPACE,
+                         base::SPLIT_WANT_NONEMPTY)) {
+    if (++line_count > 5000 || line.size() > 1536) {
+      return;
+    }
+    if (line.front() == '!' || base::StartsWith(line, "[")) {
+      continue;
+    }
+    updated.Append(line);
+  }
+  profile_->GetPrefs()->SetList(prefs::kCustomCosmeticRules,
                                 std::move(updated));
 }
 

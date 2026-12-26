@@ -88,6 +88,22 @@
     <section class="allowlist">
       <div class="section-heading">
         <div>
+          <p class="eyebrow">COSMETIC FILTERING · CSS ONLY</p>
+          <h2>Element hiding rules</h2>
+        </div>
+        <span class="local-tag">Profile-local</span>
+      </div>
+      <p class="section-copy">Use domain##CSS-selector to hide matching page elements, and domain#@#CSS-selector to exempt a selector. These rules run in an isolated world. JavaScript scriptlets and procedural selectors are not supported.</p>
+      <label class="sr-only" for="cosmeticRules">Custom cosmetic CSS rules</label>
+      <textarea id="cosmeticRules" rows="6" spellcheck="false" placeholder="news.example##.advertisement&#10;news.example#@#.advertisement--house"></textarea>
+      <div class="filter-actions">
+        <span id="cosmeticRuleCount" class="muted">CSS-only rules</span>
+        <button id="saveCosmeticRules" type="button">Save CSS rules</button>
+      </div>
+    </section>
+    <section class="allowlist">
+      <div class="section-heading">
+        <div>
           <p class="eyebrow">STUDY MODE</p>
           <h2>Approved learning sites</h2>
         </div>
