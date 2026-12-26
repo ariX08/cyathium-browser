@@ -15,6 +15,7 @@
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle_registry.h"
+#include "net/base/net_errors.h"
 
 namespace cyathium {
 
@@ -48,11 +49,49 @@ CyathiumNavigationThrottle::~CyathiumNavigationThrottle() = default;
 
 content::NavigationThrottle::ThrottleCheckResult
 CyathiumNavigationThrottle::CheckCurrentDestination(bool can_block_request) {
-  if (IsAllowedStudyModeUrl(navigation_handle()->GetURL(),
-                            custom_allowed_hosts_)) {
+  const GURL& url = navigation_handle()->GetURL();
+  if (IsAllowedStudyModeUrl(url, custom_allowed_hosts_)) {
     return PROCEED;
   }
-  return can_block_request ? BLOCK_REQUEST : CANCEL_AND_IGNORE;
+  if (!can_block_request) {
+    return CANCEL_AND_IGNORE;
+  }
+
+  std::string reason = "This destination is not on your approved learning list.";
+  switch (GetStudyModeBlockReason(url, custom_allowed_hosts_)) {
+    case StudyModeBlockReason::kAdultCategory:
+      reason = "This destination is in a blocked adult-content category.";
+      break;
+    case StudyModeBlockReason::kDistractionCategory:
+      reason = "This destination is in a blocked distraction category.";
+      break;
+    case StudyModeBlockReason::kUnsupportedScheme:
+      reason = "This destination type is not available in Study Mode.";
+      break;
+    case StudyModeBlockReason::kNotOnAllowlist:
+      break;
+    case StudyModeBlockReason::kNone:
+      return PROCEED;
+  }
+
+  std::string error_page =
+      "<!doctype html><html lang='en'><meta charset='utf-8'>"
+      "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+      "<title>Blocked by Cyathium Study Mode</title>"
+      "<style>body{margin:0;background:#f3f6f8;color:#17212c;"
+      "font:16px/1.5 system-ui,sans-serif;display:grid;min-height:100vh;"
+      "place-items:center}.card{max-width:560px;margin:24px;padding:36px;"
+      "background:white;border:1px solid #dfe6eb;border-radius:20px}"
+      "h1{font-size:28px;letter-spacing:-.04em;margin:0 0 12px}"
+      "p{color:#5e6d78}a{color:#315d7c;font-weight:650}</style>"
+      "<main class='card'><p>CYATHIUM · STUDY MODE</p>"
+      "<h1>Stay on your learning path.</h1><p>";
+  error_page += reason;
+  error_page +=
+      "</p><p>To change your approved learning sites, open "
+      "<a href='chrome://cyathium'>Cyathium Control Center</a>.</p></main>"
+      "</html>";
+  return {BLOCK_REQUEST, net::ERR_BLOCKED_BY_CLIENT, std::move(error_page)};
 }
 
 content::NavigationThrottle::ThrottleCheckResult
