@@ -24,6 +24,13 @@ bool IsBlockedAdvertisingOrTrackingUrl(const GURL& url);
 bool IsAllowedStudyModeUrl(
     const GURL& url,
     const std::vector<std::string>& custom_allowed_hosts);
+
+// Subresources are also default-deny in Study Mode. Inline data/blob resources
+// created by an already-allowed page remain usable; external network origins
+// must be explicitly approved as educational or added to the local allowlist.
+bool IsAllowedStudyModeResourceUrl(
+    const GURL& url,
+    const std::vector<std::string>& custom_allowed_hosts);
 StudyModeBlockReason GetStudyModeBlockReason(
     const GURL& url,
     const std::vector<std::string>& custom_allowed_hosts);
