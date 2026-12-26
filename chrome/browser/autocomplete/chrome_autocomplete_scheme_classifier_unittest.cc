@@ -75,11 +75,6 @@ TEST_F(ChromeAutocompleteSchemeClassifierTest, CyathiumUrl) {
             metrics::OmniboxInputType::URL);
 }
 
-TEST_F(ChromeAutocompleteSchemeClassifierTest, CyathiumUrl) {
-  EXPECT_EQ(scheme_classifier_->GetInputTypeForScheme("cyathium"),
-            metrics::OmniboxInputType::URL);
-}
-
 // Can't test registered apps handling with mocking of shell_integration
 // because shell_integration is implemented via namespace shell_integration.
 
