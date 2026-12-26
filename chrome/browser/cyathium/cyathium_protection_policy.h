@@ -20,7 +20,9 @@ enum class StudyModeBlockReason {
   kUnsupportedScheme,
 };
 
-bool IsBlockedAdvertisingOrTrackingUrl(const GURL& url);
+bool IsBlockedAdvertisingOrTrackingUrl(
+    const GURL& url,
+    const std::vector<std::string>& custom_blocked_hosts = {});
 bool IsAllowedStudyModeUrl(
     const GURL& url,
     const std::vector<std::string>& custom_allowed_hosts);
