@@ -1800,6 +1800,7 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
   registry->RegisterBooleanPref(cyathium::prefs::kAdBlockingEnabled, true);
   registry->RegisterBooleanPref(cyathium::prefs::kStudyModeEnabled, false);
   registry->RegisterListPref(cyathium::prefs::kStudyModeAllowedHosts);
+  registry->RegisterListPref(cyathium::prefs::kCustomBlockedHosts);
   registry->RegisterBooleanPref(prefs::kDisable3DAPIs, false);
   registry->RegisterBooleanPref(prefs::kEnableHyperlinkAuditing, true);
   // Register user prefs for mapping SitePerProcess and IsolateOrigins in
@@ -6552,12 +6553,20 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
         allowed_hosts.push_back(value.GetString());
       }
     }
+    std::vector<std::string> custom_blocked_hosts;
+    for (const auto& value :
+         cyathium_prefs->GetList(cyathium::prefs::kCustomBlockedHosts)) {
+      if (value.is_string()) {
+        custom_blocked_hosts.push_back(value.GetString());
+      }
+    }
     const bool is_document_request =
         request.is_outermost_main_frame ||
         request.destination == network::mojom::RequestDestination::kDocument;
     result.push_back(std::make_unique<cyathium::CyathiumURLLoaderThrottle>(
         cyathium_ad_blocking_enabled, cyathium_study_mode_enabled,
-        is_document_request, std::move(allowed_hosts)));
+        is_document_request, std::move(allowed_hosts),
+        std::move(custom_blocked_hosts)));
   }
 
 #if BUILDFLAG(ENABLE_OFFLINE_PAGES)
