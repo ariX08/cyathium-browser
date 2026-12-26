@@ -23,6 +23,7 @@
 #include "chrome/browser/component_updater/commerce_heuristics_component_installer.h"
 #include "chrome/browser/component_updater/crl_set_component_installer.h"
 #include "chrome/browser/component_updater/crowd_deny_component_installer.h"
+#include "chrome/browser/component_updater/cyathium_filter_component_installer.h"
 #include "chrome/browser/component_updater/hyphenation_component_installer.h"
 #include "chrome/browser/component_updater/indigo_component_installer.h"
 #include "chrome/browser/component_updater/mei_preload_component_installer.h"
@@ -157,6 +158,7 @@ void RegisterComponentsForUpdate() {
 #endif  // BUILDFLAG(ENABLE_WIDEVINE_CDM_COMPONENT)
 
   RegisterSubresourceFilterComponent(cus);
+  RegisterCyathiumFilterComponent(cus);
   RegisterOnDeviceHeadSuggestComponent(
       cus,
       g_browser_process->GetFeatures()->application_locale_storage()->GetTag());
