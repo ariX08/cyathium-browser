@@ -29,6 +29,7 @@ class CyathiumHandler final : public content::WebUIMessageHandler {
   void HandleRemoveBlockedHost(const base::Value::List& args);
   void HandleSetCustomFilterRules(const base::Value::List& args);
   void HandleSetCustomCosmeticRules(const base::Value::List& args);
+  void HandleSetSiteProtection(const base::Value::List& args);
 
   raw_ptr<Profile> profile_;
 };

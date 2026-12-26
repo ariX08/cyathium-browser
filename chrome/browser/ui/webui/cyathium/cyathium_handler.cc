@@ -54,6 +54,10 @@ void CyathiumHandler::RegisterMessages() {
       "setCustomCosmeticRules",
       base::BindRepeating(&CyathiumHandler::HandleSetCustomCosmeticRules,
                           base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "setSiteProtection",
+      base::BindRepeating(&CyathiumHandler::HandleSetSiteProtection,
+                          base::Unretained(this)));
 }
 
 void CyathiumHandler::HandleSetAdBlocking(const base::Value::List& args) {
@@ -217,6 +221,46 @@ void CyathiumHandler::HandleSetCustomCosmeticRules(
     updated.Append(line);
   }
   profile_->GetPrefs()->SetList(prefs::kCustomCosmeticRules,
+                                std::move(updated));
+}
+
+void CyathiumHandler::HandleSetSiteProtection(
+    const base::Value::List& args) {
+  if (args.size() != 2 || !args[0].is_string() || !args[1].is_bool()) {
+    return;
+  }
+
+  const std::string host =
+      base::ToLowerASCII(base::TrimWhitespaceASCII(args[0].GetString(),
+                                                    base::TRIM_WHITESPACE));
+  if (host.empty() || host.find_first_of("/:@?#\\\\") != std::string::npos ||
+      host.find(' ') != std::string::npos) {
+    return;
+  }
+  const GURL parsed("https://" + host + "/");
+  if (!parsed.is_valid() || parsed.host() != host ||
+      parsed.path_piece() != "/" || parsed.has_query() || parsed.has_ref()) {
+    return;
+  }
+
+  const bool enabled = args[1].GetBool();
+  base::Value::List updated =
+      profile_->GetPrefs()->GetList(prefs::kDisabledAdBlockingHosts).Clone();
+  const bool exists = std::ranges::any_of(updated, [&host](const base::Value& v) {
+    return v.is_string() && v.GetString() == host;
+  });
+  if (enabled && exists) {
+    base::Value::List filtered;
+    for (const auto& value : updated) {
+      if (!value.is_string() || value.GetString() != host) {
+        filtered.Append(value.Clone());
+      }
+    }
+    updated = std::move(filtered);
+  } else if (!enabled && !exists) {
+    updated.Append(host);
+  }
+  profile_->GetPrefs()->SetList(prefs::kDisabledAdBlockingHosts,
                                 std::move(updated));
 }
 

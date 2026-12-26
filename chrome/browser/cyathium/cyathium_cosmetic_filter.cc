@@ -175,6 +175,13 @@ void CyathiumCosmeticFilterTabHelper::ApplyRules(
   if (!render_frame_host || !document_url.SchemeIsHTTPOrHTTPS()) {
     return;
   }
+  for (const auto& value :
+       profile_->GetPrefs()->GetList(prefs::kDisabledAdBlockingHosts)) {
+    if (value.is_string() &&
+        IsHostOrSubdomainOf(document_url.host(), value.GetString())) {
+      return;
+    }
+  }
 
   std::vector<std::string> rules =
       CyathiumFilterEngineManager::GetSignedCosmeticRules();

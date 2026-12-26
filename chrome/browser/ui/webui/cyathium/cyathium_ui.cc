@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "base/strings/join.h"
+#include "base/strings/string_util.h"
 #include "chrome/browser/cyathium/cyathium_prefs.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/webui/cyathium/cyathium_handler.h"
@@ -40,6 +41,32 @@ CyathiumUI::CyathiumUI(content::WebUI* web_ui)
                      prefs->GetBoolean(cyathium::prefs::kAdBlockingEnabled));
   source->AddBoolean("studyModeEnabled",
                      prefs->GetBoolean(cyathium::prefs::kStudyModeEnabled));
+
+  const std::string query =
+      web_ui->GetWebContents()->GetLastCommittedURL().query();
+  std::string site_host;
+  if (base::StartsWith(query, "site=")) {
+    site_host = query.substr(5);
+  }
+  const GURL canonical_site("https://" + site_host + "/");
+  if (!site_host.empty() &&
+      (!canonical_site.is_valid() || canonical_site.host() != site_host ||
+       canonical_site.path_piece() != "/")) {
+    site_host.clear();
+  }
+  bool site_protection_enabled = !site_host.empty();
+  if (!site_host.empty()) {
+    for (const auto& value :
+         prefs->GetList(cyathium::prefs::kDisabledAdBlockingHosts)) {
+      if (value.is_string() && value.GetString() == site_host) {
+        site_protection_enabled = false;
+        break;
+      }
+    }
+  }
+  source->AddString("siteHost", site_host);
+  source->AddBoolean("hasSiteContext", !site_host.empty());
+  source->AddBoolean("siteProtectionEnabled", site_protection_enabled);
 
   std::vector<std::string> allowed_hosts;
   for (const auto& value :
